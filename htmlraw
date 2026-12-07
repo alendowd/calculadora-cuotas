@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costo Real en Cuotas</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-[#0b1120] text-[#f9fafb] font-sans antialiased flex flex-col items-center justify-center p-4 sm:p-6 selection:bg-[#2563eb] selection:text-white">
+
+    <!-- Contenedor Principal (Tarjeta) -->
+    <main class="w-full max-w-md bg-[#111827] border border-[#374151] rounded-2xl p-5 sm:p-6 shadow-2xl">
+        
+        <!-- Encabezado -->
+        <header class="flex items-center justify-between pb-4 mb-5 border-b border-[#1f2937]">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-[#2563eb] flex items-center justify-center text-lg shadow-md">
+                    🧮
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-[#f3f4f6] leading-tight">Costo Real en Cuotas</h1>
+                    <p class="text-xs text-[#9ca3af]">Valor presente según tu costo de oportunidad</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Formulario de Entradas -->
+        <form id="calcForm" class="space-y-4" onsubmit="return false;">
+            
+            <!-- Campo: Precio total en cuotas -->
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label for="precio" class="text-[11px] font-semibold uppercase tracking-wider text-[#9ca3af]">
+                        Precio total en cuotas ($)
+                    </label>
+                    <button type="button" id="pasteBtn" class="bg-[#1f2937] hover:bg-[#374151] active:scale-95 text-[#60a5fa] border border-[#374151] rounded-lg text-[11px] font-medium px-2.5 py-1 transition cursor-pointer flex items-center gap-1">
+                        <span>📋</span> Pegar precio
+                    </button>
+                </div>
+                <input type="number" id="precio" placeholder="Ej: 150000" min="0" step="any" inputmode="decimal"
+                    class="w-full bg-[#1f2937] text-[#f9fafb] placeholder-[#6b7280] border border-[#374151] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] rounded-xl px-3.5 py-2.5 text-sm outline-none transition">
+            </div>
+
+            <!-- Fila: Cuotas y Contado -->
+            <div class="grid grid-cols-12 gap-3">
+                <!-- Campo: Cuotas -->
+                <div class="col-span-5">
+                    <label for="cuotas" class="block text-[11px] font-semibold uppercase tracking-wider text-[#9ca3af] mb-1.5">
+                        Cuotas
+                    </label>
+                    <input type="number" id="cuotas" value="3" min="1" max="120" step="1" inputmode="numeric"
+                        class="w-full bg-[#1f2937] text-[#f9fafb] border border-[#374151] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] rounded-xl px-3.5 py-2.5 text-sm outline-none transition">
+                </div>
+
+                <!-- Campo: Contado (opcional) -->
+                <div class="col-span-7">
+                    <label for="contado" class="block text-[11px] font-semibold uppercase tracking-wider text-[#9ca3af] mb-1.5">
+                        Contado (opcional)
+                    </label>
+                    <input type="number" id="contado" placeholder="Si hay desc." min="0" step="any" inputmode="decimal"
+                        class="w-full bg-[#1f2937] text-[#f9fafb] placeholder-[#6b7280] border border-[#374151] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] rounded-xl px-3.5 py-2.5 text-sm outline-none transition">
+                </div>
+            </div>
+
+            <!-- Botones rápidos de cuotas -->
+            <div class="flex items-center gap-1.5 flex-wrap" id="quickCuotasContainer" aria-label="Selección rápida de cuotas">
+                <span class="text-[11px] text-[#6b7280] mr-1">Rápido:</span>
+                <button type="button" data-cuotas="3" class="cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer">3</button>
+                <button type="button" data-cuotas="6" class="cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer">6</button>
+                <button type="button" data-cuotas="9" class="cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer">9</button>
+                <button type="button" data-cuotas="12" class="cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer">12</button>
+                <button type="button" data-cuotas="18" class="cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer">18</button>
+            </div>
+
+            <!-- Campo: Tasa Costo de Oportunidad -->
+            <div>
+                <label for="tasa" class="block text-[11px] font-semibold uppercase tracking-wider text-[#9ca3af] mb-1.5">
+                    Tasa Costo de Oportunidad (%)
+                </label>
+                <div class="grid grid-cols-12 gap-2.5">
+                    <div class="col-span-5">
+                        <input type="number" id="tasa" value="3.5" min="0" step="0.1" inputmode="decimal"
+                            class="w-full bg-[#1f2937] text-[#f9fafb] border border-[#374151] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] rounded-xl px-3.5 py-2.5 text-sm outline-none transition">
+                    </div>
+                    <div class="col-span-7">
+                        <select id="periodo"
+                            class="w-full bg-[#1f2937] text-[#f9fafb] border border-[#374151] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] rounded-xl px-3 py-2.5 text-sm outline-none transition cursor-pointer">
+                            <option value="mensual">Mensual</option>
+                            <option value="tna">TNA (Anual)</option>
+                            <option value="tea">TEA (Anual Ef.)</option>
+                            <option value="diaria">Diaria</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Caja de Resultados -->
+        <section class="mt-5 p-4 bg-[#1f2937] border border-[#374151] rounded-xl" aria-live="polite">
+            <div class="flex items-baseline justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#374151]/70">
+                <span class="text-xs font-medium text-[#9ca3af]">Costo Real Hoy:</span>
+                <span id="resCostoReal" class="text-2xl font-bold text-[#34d399] tracking-tight">$ 0,00</span>
+            </div>
+
+            <div class="space-y-1.5 text-xs sm:text-[13px]">
+                <div class="flex justify-between text-[#d1d5db]">
+                    <span class="text-[#9ca3af]">Valor de cada cuota:</span>
+                    <span id="resCuota" class="font-medium">$ 0,00</span>
+                </div>
+                <div class="flex justify-between text-[#d1d5db]">
+                    <span class="text-[#9ca3af]">Descuento implícito:</span>
+                    <span id="resAhorro" class="font-semibold text-[#34d399]">$ 0,00 (0.0%)</span>
+                </div>
+                <div class="flex justify-between text-[#d1d5db]">
+                    <span class="text-[#9ca3af]">Tasa efectiva mensual:</span>
+                    <span id="resTem" class="font-medium">0.00%</span>
+                </div>
+            </div>
+
+            <!-- Banner de Veredicto Dinámico -->
+            <div id="resVerdict" class="hidden mt-3 pt-3 border-t border-dashed border-[#374151] text-xs sm:text-[13px] font-semibold text-center rounded-lg">
+            </div>
+        </section>
+
+        <!-- Sección Colapsable: Detalle cuota por cuota -->
+        <section class="mt-4">
+            <button type="button" id="toggleDetailBtn" aria-expanded="false"
+                class="w-full flex items-center justify-between px-3.5 py-2.5 bg-[#1f2937]/60 hover:bg-[#1f2937] border border-[#374151] rounded-xl text-xs font-semibold text-[#d1d5db] transition cursor-pointer">
+                <span>Ver detalle cuota por cuota</span>
+                <svg id="detailChevron" class="w-4 h-4 text-[#9ca3af] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+
+            <div id="detailPanel" class="hidden mt-2 bg-[#1f2937] border border-[#374151] rounded-xl overflow-hidden">
+                <div class="max-h-56 overflow-y-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead class="bg-[#111827] text-[#9ca3af] sticky top-0 border-b border-[#374151]">
+                            <tr>
+                                <th class="py-2 px-3 font-semibold">Cuota</th>
+                                <th class="py-2 px-3 font-semibold text-right">Nominal</th>
+                                <th class="py-2 px-3 font-semibold text-right">Valor hoy</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailTableBody" class="divide-y divide-[#374151]/50 text-[#d1d5db]">
+                            <!-- Filas generadas dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de Acciones Inferior -->
+        <footer class="mt-5 pt-4 border-t border-[#1f2937] flex flex-col sm:flex-row gap-2.5">
+            <button type="button" id="clearBtn"
+                class="sm:w-1/3 py-2.5 px-3 rounded-xl bg-[#1f2937] hover:bg-[#374151] text-[#d1d5db] border border-[#374151] text-xs font-semibold transition cursor-pointer active:scale-95">
+                Limpiar
+            </button>
+            <button type="button" id="shareBtn"
+                class="sm:w-2/3 py-2.5 px-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-md transition cursor-pointer active:scale-95 flex items-center justify-center gap-1.5">
+                <span>🔗</span> Copiar enlace con estos datos
+            </button>
+        </footer>
+    </main>
+
+    <!-- Notificación Toast (reemplaza alert()) -->
+    <div id="toast" role="status" aria-live="polite"
+        class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-[#1f2937] border border-[#374151] text-xs font-medium text-[#f9fafb] shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 text-center max-w-[90vw]">
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Referencias al DOM
+            const el = (id) => document.getElementById(id);
+            const inputPrecio = el('precio');
+            const inputCuotas = el('cuotas');
+            const inputContado = el('contado');
+            const inputTasa = el('tasa');
+            const selectPeriodo = el('periodo');
+            const pasteBtn = el('pasteBtn');
+            const clearBtn = el('clearBtn');
+            const shareBtn = el('shareBtn');
+            const toggleDetailBtn = el('toggleDetailBtn');
+            const detailPanel = el('detailPanel');
+            const detailChevron = el('detailChevron');
+            const detailTableBody = el('detailTableBody');
+            const toastEl = el('toast');
+            const cuotaPills = document.querySelectorAll('.cuota-pill');
+
+            // Formateador de moneda argentina
+            const fmtARS = new Intl.NumberFormat('es-AR', {
+                style: 'currency',
+                currency: 'ARS',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            // Utilidades seguras para localStorage
+            function getStorage(key, def) {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val !== null ? val : def;
+                } catch (e) {
+                    return def;
+                }
+            }
+
+            function setStorage(key, val) {
+                try {
+                    localStorage.setItem(key, val);
+                } catch (e) {
+                    // Ignorar errores de cuota o modo privado
+                }
+            }
+
+            // Mostrar notificación toast sin usar alert()
+            let toastTimer = null;
+            function showToast(message, isError = false) {
+                toastEl.textContent = message;
+                toastEl.className = `fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl transition-opacity duration-200 z-50 text-center max-w-[90vw] ${
+                    isError
+                        ? 'bg-[#7f1d1d] border-[#f87171] text-[#fef2f2]'
+                        : 'bg-[#1f2937] border-[#3b82f6] text-[#f9fafb]'
+                }`;
+                toastEl.style.opacity = '1';
+
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.style.opacity = '0';
+                }, 2800);
+            }
+
+            // Parseo de precios en formato argentino o estadounidense ($, puntos, comas)
+            function parsePriceText(rawText) {
+                if (!rawText) return null;
+                const cleaned = rawText.replace(/[^\d.,]/g, '').trim();
+                if (!cleaned) return null;
+
+                if (cleaned.includes(',') && cleaned.includes('.')) {
+                    return cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')
+                        ? parseFloat(cleaned.replace(/\./g, '').replace(',', '.'))
+                        : parseFloat(cleaned.replace(/,/g, ''));
+                }
+                if (cleaned.includes(',')) {
+                    const parts = cleaned.split(',');
+                    return parts[parts.length - 1].length === 3 && parts.length > 1
+                        ? parseFloat(cleaned.replace(/,/g, ''))
+                        : parseFloat(cleaned.replace(',', '.'));
+                }
+                if (cleaned.includes('.')) {
+                    const parts = cleaned.split('.');
+                    if (parts[parts.length - 1].length === 3) {
+                        return parseFloat(cleaned.replace(/\./g, ''));
+                    }
+                }
+                return parseFloat(cleaned);
+            }
+
+            // Conversión de tasa a Tasa Efectiva Mensual (TEM)
+            function obtenerTasaMensual(tasaPct, periodo) {
+                const r = tasaPct / 100;
+                if (periodo === 'tna') return r / 12;
+                if (periodo === 'tea') return Math.pow(1 + r, 1 / 12) - 1;
+                if (periodo === 'diaria') return Math.pow(1 + r, 30) - 1;
+                return r;
+            }
+
+            // Actualizar estado visual de los botones rápidos de cuotas
+            function actualizarPillsCuotas(cuotasActuales) {
+                cuotaPills.forEach((btn) => {
+                    const val = parseInt(btn.dataset.cuotas, 10);
+                    if (val === cuotasActuales) {
+                        btn.className = 'cuota-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-[#3b82f6] bg-[#2563eb] text-white transition cursor-pointer';
+                    } else {
+                        btn.className = 'cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer';
+                    }
+                });
+            }
+
+            // Renderizar tabla de detalle cuota por cuota
+            function renderizarDetalle(precio, cuotas, tem) {
+                if (precio <= 0) {
+                    detailTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="3" class="py-4 px-3 text-center text-[#6b7280]">
+                                Ingresá un precio para ver el detalle.
+                            </td>
+                        </tr>`;
+                    return;
+                }
+
+                const valorCuota = precio / cuotas;
+                const rows = [];
+                for (let i = 1; i <= cuotas; i++) {
+                    const vpCuota = tem === 0 ? valorCuota : valorCuota / Math.pow(1 + tem, i);
+                    rows.push(`
+                        <tr class="hover:bg-[#374151]/30">
+                            <td class="py-2 px-3 font-medium text-[#9ca3af]">#${i}</td>
+                            <td class="py-2 px-3 text-right">${fmtARS.format(valorCuota)}</td>
+                            <td class="py-2 px-3 text-right font-semibold text-[#34d399]">${fmtARS.format(vpCuota)}</td>
+                        </tr>
+                    `);
+                }
+                detailTableBody.innerHTML = rows.join('');
+            }
+
+            // Cálculo principal
+            function calcular() {
+                const precio = parseFloat(inputPrecio.value) || 0;
+                const cuotas = Math.min(120, Math.max(1, parseInt(inputCuotas.value, 10) || 1));
+                const contado = parseFloat(inputContado.value) || 0;
+                const tasa = Math.max(0, parseFloat(inputTasa.value) || 0);
+                const periodo = selectPeriodo.value;
+
+                // Persistir preferencias
+                setStorage('ccr_tasa', inputTasa.value);
+                setStorage('ccr_periodo', periodo);
+                setStorage('ccr_cuotas', String(cuotas));
+
+                actualizarPillsCuotas(cuotas);
+
+                const tem = obtenerTasaMensual(tasa, periodo);
+                const valorCuota = precio / cuotas;
+
+                let valorPresente = 0;
+                if (precio > 0) {
+                    valorPresente = tem === 0
+                        ? precio
+                        : valorCuota * ((1 - Math.pow(1 + tem, -cuotas)) / tem);
+                }
+
+                const ahorroPesos = precio - valorPresente;
+                const ahorroPct = precio > 0 ? (ahorroPesos / precio) * 100 : 0;
+
+                // Actualizar resultados en pantalla
+                el('resCostoReal').textContent = fmtARS.format(valorPresente);
+                el('resCuota').textContent = `${cuotas}x ${fmtARS.format(valorCuota)}`;
+                el('resAhorro').textContent = `${fmtARS.format(ahorroPesos)} (${ahorroPct.toFixed(1)}%)`;
+                el('resTem').textContent = `${(tem * 100).toFixed(2)}%`;
+
+                // Veredicto dinámico
+                const verdictEl = el('resVerdict');
+                if (precio > 0 && contado > 0) {
+                    verdictEl.classList.remove('hidden');
+                    const diff = contado - valorPresente;
+                    if (Math.abs(diff) < 1) {
+                        verdictEl.style.color = '#fbbf24';
+                        verdictEl.textContent = 'Empate técnico entre contado y cuotas';
+                    } else if (valorPresente < contado) {
+                        verdictEl.style.color = '#34d399';
+                        verdictEl.textContent = `Conviene CUOTAS (ahorrás ${fmtARS.format(diff)} hoy)`;
+                    } else {
+                        verdictEl.style.color = '#f87171';
+                        verdictEl.textContent = `Conviene CONTADO (ahorrás ${fmtARS.format(Math.abs(diff))} hoy)`;
+                    }
+                } else {
+                    verdictEl.classList.add('hidden');
+                }
+
+                // Actualizar tabla de detalle
+                renderizarDetalle(precio, cuotas, tem);
+            }
+
+            // Pegar precio desde el portapapeles
+            pasteBtn.addEventListener('click', async () => {
+                try {
+                    if (!navigator.clipboard || !navigator.clipboard.readText) {
+                        throw new Error('Clipboard API no disponible');
+                    }
+                    const text = await navigator.clipboard.readText();
+                    const parsed = parsePriceText(text);
+                    if (parsed !== null && !isNaN(parsed) && parsed > 0) {
+                        inputPrecio.value = parsed;
+                        calcular();
+                        showToast('Precio pegado correctamente');
+                    } else {
+                        showToast('No se encontró un número válido en el portapapeles', true);
+                    }
+                } catch (err) {
+                    showToast('Permiso denegado. Pegá el precio manualmente (Ctrl+V)', true);
+                    inputPrecio.focus();
+                }
+            });
+
+            // Botones rápidos de cuotas
+            cuotaPills.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    inputCuotas.value = btn.dataset.cuotas;
+                    calcular();
+                });
+            });
+
+            // Colapsar / expandir detalle cuota por cuota
+            toggleDetailBtn.addEventListener('click', () => {
+                const isHidden = detailPanel.classList.toggle('hidden');
+                toggleDetailBtn.setAttribute('aria-expanded', String(!isHidden));
+                detailChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+            });
+
+            // Botón Limpiar
+            clearBtn.addEventListener('click', () => {
+                inputPrecio.value = '';
+                inputContado.value = '';
+                // Limpiar parámetros de la URL sin recargar
+                if (window.history && window.history.replaceState) {
+                    const cleanUrl = window.location.pathname;
+                    window.history.replaceState({}, document.title, cleanUrl);
+                }
+                calcular();
+                inputPrecio.focus();
+                showToast('Campos limpiados');
+            });
+
+            // Botón Copiar enlace con estos datos
+            shareBtn.addEventListener('click', () => {
+                const params = new URLSearchParams();
+                if (inputPrecio.value) params.set('precio', inputPrecio.value);
+                if (inputCuotas.value) params.set('cuotas', inputCuotas.value);
+                if (inputContado.value) params.set('contado', inputContado.value);
+                if (inputTasa.value) params.set('tasa', inputTasa.value);
+                if (selectPeriodo.value) params.set('periodo', selectPeriodo.value);
+
+                const newUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+
+                // Actualizar la barra de direcciones si es posible
+                try {
+                    window.history.replaceState({}, document.title, newUrl);
+                } catch (e) {
+                    // Ignorar en entornos restringidos
+                }
+
+                // Copiar usando execCommand para máxima compatibilidad (incluyendo iframes)
+                const tempInput = document.createElement('textarea');
+                tempInput.value = newUrl;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                tempInput.setSelectionRange(0, 99999);
+
+                try {
+                    document.execCommand('copy');
+                    showToast('Enlace copiado al portapapeles');
+                } catch (err) {
+                    showToast('No se pudo copiar el enlace automáticamente', true);
+                } finally {
+                    document.body.removeChild(tempInput);
+                }
+            });
+
+            // Cargar estado inicial (prioridad: parámetros URL > localStorage > defaults)
+            function inicializar() {
+                const params = new URLSearchParams(window.location.search);
+
+                const savedTasa = getStorage('ccr_tasa', '3.5');
+                const savedPeriodo = getStorage('ccr_periodo', 'mensual');
+                const savedCuotas = getStorage('ccr_cuotas', '3');
+
+                inputTasa.value = params.get('tasa') ?? savedTasa;
+                selectPeriodo.value = params.get('periodo') ?? savedPeriodo;
+                inputCuotas.value = params.get('cuotas') ?? savedCuotas;
+
+                if (params.has('precio')) inputPrecio.value = params.get('precio');
+                if (params.has('contado')) inputContado.value = params.get('contado');
+
+                // Escuchar cambios en los inputs
+                [inputPrecio, inputCuotas, inputContado, inputTasa].forEach((inp) => {
+                    inp.addEventListener('input', calcular);
+                });
+                selectPeriodo.addEventListener('change', calcular);
+
+                calcular();
+            }
+
+            inicializar();
+        })();
+    </script>
+</body>
+</html>
