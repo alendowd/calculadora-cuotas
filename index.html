@@ -197,6 +197,20 @@
       color: var(--text-faint);
     }
 
+    .mini-ref-link {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent-soft);
+      text-decoration: none;
+      text-transform: none;
+      letter-spacing: 0;
+      opacity: 0.9;
+    }
+
+    .mini-ref-link:hover {
+      text-decoration: underline;
+    }
+
     .action-pill {
       background: var(--bg-surface);
       color: var(--accent-soft);
@@ -424,15 +438,21 @@
       background: var(--bg-surface);
     }
 
+    .share-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     .btn-secondary {
       width: 100%;
-      margin-top: 10px;
       background: var(--bg-surface);
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 9px 12px;
-      font-size: 12.5px;
+      padding: 9px 10px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -796,9 +816,7 @@
       <div class="field">
         <label for="tasa">
           <span>Tasa de inversión (%)</span>
-          <button class="action-pill" id="autoRateBtn" type="button" title="Buscar tasa de Mercado Pago">
-            Precarga automática
-          </button>
+          <a class="mini-ref-link" href="https://calculadora-mercadopago.com.ar/" target="_blank" rel="noopener noreferrer">Mercado Pago ↗</a>
         </label>
         <span class="label-hint" style="margin-top: 0; margin-bottom: 5px;">
           costo de oportunidad: lo que ganás dejando esa plata invertida
@@ -812,15 +830,12 @@
             <option value="diaria">Diaria</option>
           </select>
         </div>
-        <span class="label-hint" id="rateStatusHint">Carga manual · tocá "Precarga automática" para consultar Mercado Pago</span>
       </div>
 
       <div class="field">
         <label for="inflacion">
           <span>Inflación estimada (%)</span>
-          <button class="action-pill" id="autoInfBtn" type="button" title="Buscar inflación interanual en Veredicta">
-            Precarga automática
-          </button>
+          <a class="mini-ref-link" href="https://veredicta.com.ar/valores/inflacion-interanual" target="_blank" rel="noopener noreferrer">Veredicta ↗</a>
         </label>
         <div class="row">
           <input type="number" id="inflacion" placeholder="Sin cargar" min="0" step="0.1" style="flex: 1;" />
@@ -829,7 +844,7 @@
             <option value="anual">Anual</option>
           </select>
         </div>
-        <span class="label-hint" id="infEquivHint">Carga manual · tocá "Precarga automática" para consultar Veredicta</span>
+        <span class="label-hint" id="infEquivHint">Opcional: cargala mensual o anual para ver el efecto real</span>
       </div>
 
       <details class="gastos-micro" id="gastosMicro">
@@ -904,9 +919,14 @@
         </div>
       </details>
 
-      <button class="btn-secondary" id="copyLinkBtn" type="button">
-        Copiar enlace con estos datos
-      </button>
+      <div class="share-actions">
+        <button class="btn-secondary" id="copyWhatsappSingleBtn" type="button">
+          Copiar para WhatsApp
+        </button>
+        <button class="btn-secondary" id="copyLinkBtn" type="button">
+          Copiar enlace
+        </button>
+      </div>
       <div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
     </section>
 
@@ -920,6 +940,11 @@
       <div id="compareList"></div>
 
       <div class="verdict" id="cmpWinnerBox" style="display: none;"></div>
+
+      <button class="btn-secondary" id="copyWhatsappCompareBtn" type="button" style="margin-top: 10px;">
+        Copiar comparación para WhatsApp
+      </button>
+      <div class="toast" id="cmpToastMsg" role="status" aria-live="polite"></div>
     </section>
 
     <!-- BARRA INFERIOR: HISTORIAL, APP Y TEMA -->
@@ -962,24 +987,18 @@
     (function () {
       'use strict';
 
-      const VEREDICTA_URL = 'https://veredicta.com.ar/valores/inflacion-interanual';
-      const MP_CALC_URL = 'https://calculadora-mercadopago.com.ar/';
-
       const STORAGE_KEYS = {
-        payMode: 'ccr_v7_paymode',
-        tasa: 'ccr_v7_tasa',
-        periodo: 'ccr_v7_periodo',
-        cuotas: 'ccr_v7_cuotas',
-        dias: 'ccr_v7_dias',
-        inflacion: 'ccr_v7_inflacion',
-        infPeriodo: 'ccr_v7_inf_periodo',
-        infCachedVal: 'ccr_v7_inf_cached_val',
-        rateCachedVal: 'ccr_v7_rate_cached_val',
-        rateCachedPeriod: 'ccr_v7_rate_cached_period',
-        gastos: 'ccr_v7_gastos',
-        theme: 'ccr_v7_theme',
-        history: 'ccr_v7_history',
-        compare: 'ccr_v7_compare'
+        payMode: 'ccr_v9_paymode',
+        tasa: 'ccr_v9_tasa',
+        periodo: 'ccr_v9_periodo',
+        cuotas: 'ccr_v9_cuotas',
+        dias: 'ccr_v9_dias',
+        inflacion: 'ccr_v9_inflacion',
+        infPeriodo: 'ccr_v9_inf_periodo',
+        gastos: 'ccr_v9_gastos',
+        theme: 'ccr_v9_theme',
+        history: 'ccr_v9_history',
+        compare: 'ccr_v9_compare'
       };
 
       const el = (id) => document.getElementById(id);
@@ -992,8 +1011,6 @@
       });
 
       let currentPayMode = 'cuotas';
-      let infSourceStatus = '';
-      let rateSourceStatus = '';
 
       function safeGet(key, fallback) {
         try {
@@ -1086,153 +1103,6 @@
           }
         }
         return parseFloat(cleaned);
-      }
-
-      function stripHtmlToText(rawHtmlOrText) {
-        return String(rawHtmlOrText || '')
-          .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-          .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-          .replace(/<[^>]+>/g, ' ')
-          .replace(/\s+/g, ' ');
-      }
-
-      function extractAnnualInflationFromText(rawHtmlOrText) {
-        const cleanText = stripHtmlToText(rawHtmlOrText);
-        if (!cleanText) return null;
-
-        const patterns = [
-          /inflaci[oó]n\s+interanual[^0-9]{0,60}(\d{1,3}(?:[.,]\d{1,2})?)\s*%/i,
-          /ipc\s+indec[^0-9]{0,60}(\d{1,3}(?:[.,]\d{1,2})?)\s*%/i,
-          /(\d{1,3}(?:[.,]\d{1,2})?)\s*%\s*,?\s*vigente\s+desde/i
-        ];
-
-        for (const re of patterns) {
-          const match = cleanText.match(re);
-          if (match && match[1]) {
-            const num = parseFloat(match[1].replace(',', '.'));
-            if (!isNaN(num) && num > 0 && num < 500) {
-              return num;
-            }
-          }
-        }
-        return null;
-      }
-
-      function extractMercadoPagoRateFromText(rawHtmlOrText) {
-        const cleanText = stripHtmlToText(rawHtmlOrText);
-        if (!cleanText) return null;
-
-        const tnaMatch = cleanText.match(/(?:tna|tasa\s+nominal\s+anual|rendimiento\s+anual|mercado\s+pago)[^0-9]{0,60}(\d{1,3}(?:[.,]\d{1,2})?)\s*%/i);
-        if (tnaMatch && tnaMatch[1]) {
-          const num = parseFloat(tnaMatch[1].replace(',', '.'));
-          if (!isNaN(num) && num > 0 && num < 500) {
-            return { rate: num, period: 'tna' };
-          }
-        }
-
-        const anyPct = cleanText.match(/(\d{1,3}(?:[.,]\d{1,2})?)\s*%/);
-        if (anyPct && anyPct[1]) {
-          const num = parseFloat(anyPct[1].replace(',', '.'));
-          if (!isNaN(num) && num > 0 && num < 500) {
-            return { rate: num, period: num > 15 ? 'tna' : 'mensual' };
-          }
-        }
-        return null;
-      }
-
-      async function fetchWithTimeout(url, timeoutMs = 4500) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-        try {
-          const resp = await fetch(url, { signal: controller.signal, cache: 'no-store' });
-          if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          return await resp.text();
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-
-      async function fetchUrlWithProxies(targetUrl) {
-        const endpoints = [
-          targetUrl,
-          'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
-          'https://r.jina.ai/http://' + targetUrl.replace(/^https?:\/\//, '')
-        ];
-        for (const ep of endpoints) {
-          try {
-            const text = await fetchWithTimeout(ep, 4500);
-            if (text) return text;
-          } catch (_) {}
-        }
-        return null;
-      }
-
-      async function runAutoInflationFetch() {
-        const btn = el('autoInfBtn');
-        const prevText = btn ? btn.textContent : 'Precarga automática';
-        if (btn) btn.textContent = 'Buscando...';
-        el('infEquivHint').textContent = 'Consultando inflación en Veredicta...';
-
-        const raw = await fetchUrlWithProxies(VEREDICTA_URL);
-        const found = raw ? extractAnnualInflationFromText(raw) : null;
-
-        if (found !== null) {
-          safeSet(STORAGE_KEYS.infCachedVal, String(found));
-          el('inflacion').value = String(found);
-          el('infPeriodo').value = 'anual';
-          infSourceStatus = `Veredicta: ${String(found).replace('.', ',')}% interanual`;
-          showToast('Inflación actualizada desde Veredicta.');
-        } else {
-          const cached = parseFloat(safeGet(STORAGE_KEYS.infCachedVal, ''));
-          if (!isNaN(cached) && cached > 0) {
-            el('inflacion').value = String(cached);
-            el('infPeriodo').value = 'anual';
-            infSourceStatus = `Sin respuesta en vivo; último dato guardado: ${String(cached).replace('.', ',')}% anual`;
-            showToast('No hubo conexión en vivo; cargué el último dato guardado.');
-          } else {
-            infSourceStatus = 'No se pudo leer Veredicta en vivo; ingresá el % manual';
-            showToast('No pude leer Veredicta en vivo; cargalo a mano.');
-          }
-        }
-
-        if (btn) btn.textContent = prevText;
-        calculateSingle(true);
-      }
-
-      async function runAutoRateFetch() {
-        const btn = el('autoRateBtn');
-        const prevText = btn ? btn.textContent : 'Precarga automática';
-        if (btn) btn.textContent = 'Buscando...';
-        el('rateStatusHint').textContent = 'Consultando tasa de Mercado Pago...';
-
-        const raw = await fetchUrlWithProxies(MP_CALC_URL);
-        const found = raw ? extractMercadoPagoRateFromText(raw) : null;
-
-        if (found !== null) {
-          safeSet(STORAGE_KEYS.rateCachedVal, String(found.rate));
-          safeSet(STORAGE_KEYS.rateCachedPeriod, found.period);
-          el('tasa').value = String(found.rate);
-          el('periodo').value = found.period;
-          const label = found.period === 'tna' ? 'TNA' : 'mensual';
-          rateSourceStatus = `Mercado Pago: ${String(found.rate).replace('.', ',')}% ${label}`;
-          showToast('Tasa de inversión cargada desde Mercado Pago.');
-        } else {
-          const cachedRate = parseFloat(safeGet(STORAGE_KEYS.rateCachedVal, ''));
-          const cachedPeriod = safeGet(STORAGE_KEYS.rateCachedPeriod, 'tna');
-          if (!isNaN(cachedRate) && cachedRate > 0) {
-            el('tasa').value = String(cachedRate);
-            el('periodo').value = cachedPeriod;
-            rateSourceStatus = `Sin respuesta en vivo; último dato guardado: ${String(cachedRate).replace('.', ',')}%`;
-            showToast('No hubo conexión en vivo; cargué la última tasa guardada.');
-          } else {
-            rateSourceStatus = 'No se pudo leer Mercado Pago en vivo; ingresá tu tasa manual';
-            showToast('No pude leer Mercado Pago en vivo; cargá la tasa a mano.');
-          }
-        }
-
-        if (btn) btn.textContent = prevText;
-        renderCompareStructure();
-        calculateSingle(true);
       }
 
       function getMonthlyRate(ratePct, period) {
@@ -1433,23 +1303,17 @@
         });
       }
 
-      function updateStatusHints() {
-        el('rateStatusHint').textContent = rateSourceStatus
-          || 'Carga manual · tocá "Precarga automática" para consultar Mercado Pago';
-
+      function updateInflationEquivalenceHint() {
         const val = parseFloat(el('inflacion').value);
         const per = el('infPeriodo').value;
         if (!el('inflacion').value || isNaN(val) || val <= 0) {
-          el('infEquivHint').textContent = infSourceStatus
-            || 'Carga manual · tocá "Precarga automática" para consultar Veredicta';
+          el('infEquivHint').textContent = 'Opcional: cargala mensual o anual para ver el efecto real';
           return;
         }
         const eqText = per === 'anual'
           ? `~${((Math.pow(1 + val / 100, 1 / 12) - 1) * 100).toFixed(2)}% mensual`
           : `~${((Math.pow(1 + val / 100, 12) - 1) * 100).toFixed(1)}% anual`;
-        el('infEquivHint').textContent = infSourceStatus
-          ? `${infSourceStatus} · ${eqText}`
-          : `Equivale a ${eqText}`;
+        el('infEquivHint').textContent = `Equivale a ${eqText}`;
       }
 
       function renderSchedule(cuotaValue, n, monthlyRate) {
@@ -1678,50 +1542,60 @@
         });
       }
 
-      function calculateCompare() {
+      function buildCompareEvaluation() {
         const tasaRaw = el('tasa').value;
         const periodo = el('periodo').value;
         const inflacionRaw = el('inflacion').value;
         const infPeriodo = el('infPeriodo').value;
 
-        const evaluated = compareOptions.map((opt, idx) => {
+        return compareOptions.map((opt, idx) => {
           const monto = Math.max(0, parseFloat(opt.monto) || 0);
           const n = Math.max(1, parseInt(opt.cuotas, 10) || 1);
           const d = Math.max(0, parseInt(opt.dias, 10) || 0);
           let valorActual = 0;
           let detailText = 'Sin monto';
+          let waDesc = 'Sin monto';
 
           if (monto > 0) {
             if (opt.mode === 'contado') {
               valorActual = monto;
               detailText = 'Pago hoy de contado';
+              waDesc = `Contado ${fmtMoney.format(monto)}`;
             } else if (opt.mode === 'tarjeta') {
               const res = calcPaymentPresentValue(monto, 'tarjeta', 1, d, 0, tasaRaw, periodo, inflacionRaw, infPeriodo);
               valorActual = res.valorActual;
               detailText = `Tarjeta en ${d} días · hoy`;
+              waDesc = `Tarjeta ${fmtMoney.format(monto)} en ${d} días`;
             } else {
               const res = calcPaymentPresentValue(monto, 'cuotas', n, 0, 0, tasaRaw, periodo, inflacionRaw, infPeriodo);
               valorActual = res.valorActual;
               detailText = `${n}x ${fmtMoney.format(res.cuotaValue)} · hoy`;
+              waDesc = `${n} cuotas de ${fmtMoney.format(res.cuotaValue)} (total ${fmtMoney.format(monto)})`;
             }
           }
 
-          const card = el(`cmpCard_${opt.id}`);
+          return { idx, opt, monto, valorActual, detailText, waDesc };
+        });
+      }
+
+      function calculateCompare() {
+        const evaluated = buildCompareEvaluation();
+
+        evaluated.forEach((item) => {
+          const card = el(`cmpCard_${item.opt.id}`);
           const titleEl = card ? card.querySelector('.option-title') : null;
           if (titleEl) {
-            titleEl.innerHTML = `Opción ${idx + 1}`;
+            titleEl.innerHTML = `Opción ${item.idx + 1}`;
           }
           if (card) {
             card.classList.remove('winner');
           }
-          if (el(`cmpDetail_${opt.id}`)) {
-            el(`cmpDetail_${opt.id}`).textContent = detailText;
+          if (el(`cmpDetail_${item.opt.id}`)) {
+            el(`cmpDetail_${item.opt.id}`).textContent = item.detailText;
           }
-          if (el(`cmpVal_${opt.id}`)) {
-            el(`cmpVal_${opt.id}`).textContent = fmtMoney.format(valorActual);
+          if (el(`cmpVal_${item.opt.id}`)) {
+            el(`cmpVal_${item.opt.id}`).textContent = fmtMoney.format(item.valorActual);
           }
-
-          return { idx, opt, monto, valorActual, card, titleEl };
         });
 
         const valid = evaluated.filter((x) => x.monto > 0);
@@ -1739,11 +1613,13 @@
           }
         }
 
-        if (best.card) {
-          best.card.classList.add('winner');
+        const bestCard = el(`cmpCard_${best.opt.id}`);
+        const bestTitle = bestCard ? bestCard.querySelector('.option-title') : null;
+        if (bestCard) {
+          bestCard.classList.add('winner');
         }
-        if (best.titleEl) {
-          best.titleEl.innerHTML = `Opción ${best.idx + 1} <span class="winner-pill">Más conveniente</span>`;
+        if (bestTitle) {
+          bestTitle.innerHTML = `Opción ${best.idx + 1} <span class="winner-pill">Más conveniente</span>`;
         }
 
         const sorted = [...valid].sort((a, b) => a.valorActual - b.valorActual);
@@ -1780,7 +1656,7 @@
         safeSet(STORAGE_KEYS.gastos, gastosRaw);
 
         syncPresetButtons(cuotas, dias);
-        updateStatusHints();
+        updateInflationEquivalenceHint();
 
         const res = calcPaymentPresentValue(
           precio,
@@ -1878,6 +1754,104 @@
         }
       }
 
+      // --- RESUMEN PARA WHATSAPP ---
+      function buildSingleWhatsappText() {
+        const precio = Math.max(0, parseFloat(el('precio').value) || 0);
+        const cuotas = Math.max(1, parseInt(el('cuotas').value, 10) || 1);
+        const dias = Math.max(0, parseInt(el('dias').value, 10) || 0);
+        const contado = Math.max(0, parseFloat(el('contado').value) || 0);
+        const tasaRaw = el('tasa').value || '0';
+        const periodoText = el('periodo').options[el('periodo').selectedIndex]?.text || 'Mensual';
+        const inflacionRaw = el('inflacion').value;
+        const infPeriodoText = el('infPeriodo').options[el('infPeriodo').selectedIndex]?.text || 'Mensual';
+
+        const res = calcPaymentPresentValue(
+          precio,
+          currentPayMode,
+          cuotas,
+          dias,
+          el('gastos').value,
+          tasaRaw,
+          el('periodo').value,
+          inflacionRaw,
+          el('infPeriodo').value
+        );
+
+        const lines = ['*Valor actual de la compra*'];
+        if (currentPayMode === 'tarjeta') {
+          lines.push(`• Monto tarjeta: ${fmtMoney.format(precio)} (en ${res.d} días)`);
+        } else {
+          lines.push(`• Total en cuotas: ${fmtMoney.format(precio)} (${res.n}x ${fmtMoney.format(res.cuotaValue)})`);
+        }
+        lines.push(`• *Valor actual hoy:* ${fmtMoney.format(res.valorActual)}`);
+        lines.push(`• Ahorro real por pagar después: ${fmtMoney.format(res.ahorroReal)} (${res.ahorroPct.toFixed(1)}%)`);
+        lines.push(`• Tasa de inversión: ${tasaRaw}% ${periodoText}`);
+
+        if (res.hasInflation) {
+          lines.push(`• Inflación: ${inflacionRaw}% ${infPeriodoText}`);
+        }
+        if (precio > 0 && contado > 0) {
+          const diff = contado - res.valorActual;
+          lines.push(`• Contado: ${fmtMoney.format(contado)}`);
+          if (res.valorActual < contado) {
+            lines.push(`• *Conviene financiar* (ahorrás ${fmtMoney.format(diff)} hoy)`);
+          } else {
+            lines.push(`• *Conviene contado* (ahorrás ${fmtMoney.format(Math.abs(diff))} hoy)`);
+          }
+        }
+        return lines.join('\n');
+      }
+
+      function buildCompareWhatsappText() {
+        const evaluated = buildCompareEvaluation();
+        const valid = evaluated.filter((x) => x.monto > 0);
+        const tasaRaw = el('tasa').value || '0';
+        const periodoText = el('periodo').options[el('periodo').selectedIndex]?.text || 'Mensual';
+
+        const lines = [
+          '*Comparación de opciones (valor actual hoy)*',
+          `Tasa de inversión: ${tasaRaw}% ${periodoText}`,
+          ''
+        ];
+
+        evaluated.forEach((item) => {
+          lines.push(`• *Opción ${item.idx + 1}:* ${item.waDesc} → *${fmtMoney.format(item.valorActual)} hoy*`);
+        });
+
+        if (valid.length >= 2) {
+          const sorted = [...valid].sort((a, b) => a.valorActual - b.valorActual);
+          const best = sorted[0];
+          const second = sorted[1];
+          const diff = second.valorActual - best.valorActual;
+          lines.push('');
+          lines.push(
+            diff >= 1
+              ? `✅ *Conviene Opción ${best.idx + 1}* (ahorrás ${fmtMoney.format(diff)} hoy vs Opción ${second.idx + 1})`
+              : `✅ *Empate parejo* encabezando Opción ${best.idx + 1}`
+          );
+        }
+
+        return lines.join('\n');
+      }
+
+      async function copyTextWithFeedback(text, toastId, successMsg) {
+        const targetToast = el(toastId);
+        const notify = (msg) => {
+          if (!targetToast) return;
+          targetToast.textContent = msg;
+          setTimeout(() => {
+            if (targetToast.textContent === msg) targetToast.textContent = '';
+          }, 2600);
+        };
+
+        try {
+          await navigator.clipboard.writeText(text);
+          notify(successMsg);
+        } catch (_) {
+          notify('Copiá el texto:\n' + text);
+        }
+      }
+
       // --- NAVEGACIÓN ENTRE PESTAÑAS ---
       function switchTab(tabName) {
         const isSingle = tabName === 'single';
@@ -1916,9 +1890,6 @@
         el(id).addEventListener('change', computeDaysFromCalendar);
       });
 
-      el('autoRateBtn').addEventListener('click', runAutoRateFetch);
-      el('autoInfBtn').addEventListener('click', runAutoInflationFetch);
-
       el('pastePriceBtn').addEventListener('click', async () => {
         if (!navigator.clipboard || !navigator.clipboard.readText) {
           showToast('Tu navegador no permite pegar directo; usá Ctrl/Cmd + V.');
@@ -1956,18 +1927,21 @@
       });
 
       ['precio', 'cuotas', 'dias', 'contado', 'tasa', 'gastos', 'inflacion'].forEach((id) => {
-        el(id).addEventListener('input', () => {
-          if (id === 'inflacion') infSourceStatus = '';
-          if (id === 'tasa') rateSourceStatus = '';
-          calculateSingle(true);
-        });
+        el(id).addEventListener('input', () => calculateSingle(true));
       });
       el('periodo').addEventListener('change', () => {
-        rateSourceStatus = '';
         renderCompareStructure();
         calculateSingle(true);
       });
       el('infPeriodo').addEventListener('change', () => calculateSingle(true));
+
+      el('copyWhatsappSingleBtn').addEventListener('click', () => {
+        copyTextWithFeedback(buildSingleWhatsappText(), 'toastMsg', 'Resumen copiado para WhatsApp.');
+      });
+
+      el('copyWhatsappCompareBtn').addEventListener('click', () => {
+        copyTextWithFeedback(buildCompareWhatsappText(), 'cmpToastMsg', 'Comparación copiada para WhatsApp.');
+      });
 
       el('copyLinkBtn').addEventListener('click', async () => {
         const url = new URL(window.location.href);
@@ -2040,7 +2014,7 @@
         applyTheme(current === 'light' ? 'dark' : 'light');
       });
 
-      // --- ARRANQUE (100% MANUAL POR DEFECTO) ---
+      // --- ARRANQUE ---
       setupPWA();
       applyTheme(safeGet(STORAGE_KEYS.theme, 'dark'));
       loadInitialParams();
