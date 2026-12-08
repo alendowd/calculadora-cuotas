@@ -1,494 +1,1512 @@
 <!DOCTYPE html>
-<html lang="es-AR" class="dark">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Costo Real en Cuotas</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Costo en Cuotas" />
+  <title>Calculadora de Valor Actual en Cuotas</title>
+  <style>
+    :root {
+      --bg-page: #090d16;
+      --bg-card: #111827;
+      --bg-surface: #1f2937;
+      --bg-surface-hover: #293548;
+      --text-main: #f9fafb;
+      --text-soft: #d1d5db;
+      --text-muted: #9ca3af;
+      --text-faint: #6b7280;
+      --border: #374151;
+      --border-soft: #1f2937;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #60a5fa;
+      --accent-pill-bg: rgba(37, 99, 235, 0.16);
+      --accent-pill-border: rgba(96, 165, 250, 0.35);
+      --good: #34d399;
+      --good-bg: rgba(52, 211, 153, 0.12);
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    body[data-theme="light"] {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-surface: #f8fafc;
+      --bg-surface-hover: #eef2f6;
+      --text-main: #0f172a;
+      --text-soft: #334155;
+      --text-muted: #475569;
+      --text-faint: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #1d4ed8;
+      --accent-pill-bg: rgba(37, 99, 235, 0.1);
+      --accent-pill-border: rgba(37, 99, 235, 0.28);
+      --good: #059669;
+      --good-bg: rgba(5, 150, 105, 0.1);
+      --warn: #b45309;
+      --bad: #dc2626;
+      --shadow: 0 16px 36px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 14px 36px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 470px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .label-hint {
+      display: block;
+      margin-top: 4px;
+      font-size: 10.5px;
+      color: var(--text-faint);
+    }
+
+    .action-pill {
+      background: var(--bg-surface);
+      color: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 7px;
+      cursor: pointer;
+      text-transform: none;
+    }
+
+    .action-pill:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      background: var(--bg-surface);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .preset-btn.active {
+      background: var(--accent-pill-bg);
+      color: var(--accent-soft);
+      border-color: var(--accent-pill-border);
+    }
+
+    .extra-toggle {
+      width: 100%;
+      background: var(--bg-surface);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .extra-toggle:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .extra-box {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .extra-box.open {
+      display: block;
+    }
+
+    .results {
+      margin-top: 8px;
+      padding: 13px;
+      background: var(--bg-surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .res-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .res-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .res-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--good);
+      text-align: right;
+    }
+
+    .res-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 6px;
+    }
+
+    .badge {
+      color: var(--good);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .verdict {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    details.schedule {
+      margin-top: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+
+    details.schedule summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-soft);
+      user-select: none;
+    }
+
+    .table-wrap {
+      max-height: 190px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    th, td {
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: right;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      background: var(--bg-surface);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .cmp-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cmp-rate-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .btn-small {
+      background: var(--accent-pill-bg);
+      color: var(--accent-soft);
+      border: 1px solid var(--accent-pill-border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-small:hover:not(:disabled) {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-small:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .option-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .option-card.winner {
+      border-color: var(--good);
+      background: var(--good-bg);
+    }
+
+    .option-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .option-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .option-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-select {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 7px;
+    }
+
+    .btn-remove {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-remove:hover {
+      color: var(--bad);
+      border-color: var(--bad);
+    }
+
+    .option-summary {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .option-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .option-card.winner .option-val {
+      color: var(--good);
+    }
+
+    .winner-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--good);
+      color: #052e16;
+      text-transform: uppercase;
+    }
+
+    .bottom-bar {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 7px;
+    }
+
+    .bottom-btn {
+      background: var(--bg-surface);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .bottom-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-main);
+    }
+
+    .bottom-btn.active {
+      border-color: var(--accent);
+      color: var(--accent-soft);
+      background: var(--accent-pill-bg);
+    }
+
+    .drawer-box {
+      display: none;
+      margin-top: 10px;
+      padding: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+
+    .drawer-box.open {
+      display: block;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .link-danger {
+      background: transparent;
+      border: none;
+      color: var(--bad);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-main);
+    }
+
+    .history-item:hover {
+      border-color: var(--accent);
+    }
+
+    .history-main {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .history-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .history-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--good);
+      white-space: nowrap;
+    }
+
+    .app-guide {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-soft);
+      margin: 0;
+    }
+
+    .app-guide p {
+      margin: 0 0 7px;
+    }
+
+    .app-guide p:last-child {
+      margin-bottom: 0;
+    }
+
+    .toast {
+      margin-top: 8px;
+      min-height: 16px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-soft);
+      text-align: center;
+    }
+
+    .empty-msg {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 10px 4px;
+      margin: 0;
+    }
+  </style>
 </head>
-<body class="min-h-screen bg-[#0b1120] text-[#f9fafb] font-sans antialiased flex flex-col items-center justify-center p-4 sm:p-6 selection:bg-[#2563eb] selection:text-white">
-
-    <!-- Contenedor Principal (Tarjeta) -->
-    <main class="w-full max-w-md bg-[#111827] border border-[#374151] rounded-2xl p-5 sm:p-6 shadow-2xl">
-        
-        <!-- Encabezado -->
-        <header class="flex items-center justify-between pb-4 mb-5 border-b border-[#1f2937]">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-[#2563eb] flex items-center justify-center text-lg shadow-md">
-                    🧮
-                </div>
-                <div>
-                    <h1 class="text-base sm:text-lg font-bold text-[#f3f4f6] leading-tight">Costo Real en Cuotas</h1>
-                    <p class="text-xs text-[#9ca3af]">Valor presente según tu costo de oportunidad</p>
-                </div>
-            </div>
-        </header>
-
-        <!-- Formulario de Entradas -->
-        <form id="calcForm" class="space-y-4" onsubmit="return false;">
-            
-            <!-- Campo: Precio total en cuotas -->
-            <div>
-                <div class="flex items-center justify-between mb-1.5">
-                    <label for="precio" class="text-[11px] font-semibold uppercase tracking-wider text-[#9ca3af]">
-                        Precio total en cuotas ($)
-                    </label>
-                    <button type="button" id="pasteBtn" class="bg-[#1f2937] hover:bg-[#374151] active:scale-95 text-[#60a5fa] border border-[#374151] rounded-lg text-[11px] font-medium px-2.5 py-1 transition cursor-pointer flex items-center gap-1">
-                        <span>📋</span> Pegar precio
-                    </button>
-                </div>
-                <input type="number" id="precio" placeholder="Ej: 150000" min="0" step="any" inputmode="decimal"
-                    class="w-full bg-[#1f2937] text-[#f9fafb] placeholder-[#6b7280] border border-[#374151] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] rounded-xl px-3.5 py-2.5 text-sm outline-none transition">
-            </div>
-
-            <!-- Fila: Cuotas y Contado -->
-            <div class="grid grid-cols-12 gap-3">
-                <!-- Campo: Cuotas -->
-                <div class="col-span-5">
-                    <label for="cuotas" class="block text-[11px] font-semibold uppercase tracking-wider text-[#9ca3af] mb-1.5">
-                        Cuotas
-                    </label>
-                    <input type="number" id="cuotas" value="3" min="1" max="120" step="1" inputmode="numeric"
-                        class="w-full bg-[#1f2937] text-[#f9fafb] border border-[#374151] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] rounded-xl px-3.5 py-2.5 text-sm outline-none transition">
-                </div>
-
-                <!-- Campo: Contado (opcional) -->
-                <div class="col-span-7">
-                    <label for="contado" class="block text-[11px] font-semibold uppercase tracking-wider text-[#9ca3af] mb-1.5">
-                        Contado (opcional)
-                    </label>
-                    <input type="number" id="contado" placeholder="Si hay desc." min="0" step="any" inputmode="decimal"
-                        class="w-full bg-[#1f2937] text-[#f9fafb] placeholder-[#6b7280] border border-[#374151] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] rounded-xl px-3.5 py-2.5 text-sm outline-none transition">
-                </div>
-            </div>
-
-            <!-- Botones rápidos de cuotas -->
-            <div class="flex items-center gap-1.5 flex-wrap" id="quickCuotasContainer" aria-label="Selección rápida de cuotas">
-                <span class="text-[11px] text-[#6b7280] mr-1">Rápido:</span>
-                <button type="button" data-cuotas="3" class="cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer">3</button>
-                <button type="button" data-cuotas="6" class="cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer">6</button>
-                <button type="button" data-cuotas="9" class="cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer">9</button>
-                <button type="button" data-cuotas="12" class="cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer">12</button>
-                <button type="button" data-cuotas="18" class="cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer">18</button>
-            </div>
-
-            <!-- Campo: Tasa Costo de Oportunidad -->
-            <div>
-                <label for="tasa" class="block text-[11px] font-semibold uppercase tracking-wider text-[#9ca3af] mb-1.5">
-                    Tasa Costo de Oportunidad (%)
-                </label>
-                <div class="grid grid-cols-12 gap-2.5">
-                    <div class="col-span-5">
-                        <input type="number" id="tasa" value="3.5" min="0" step="0.1" inputmode="decimal"
-                            class="w-full bg-[#1f2937] text-[#f9fafb] border border-[#374151] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] rounded-xl px-3.5 py-2.5 text-sm outline-none transition">
-                    </div>
-                    <div class="col-span-7">
-                        <select id="periodo"
-                            class="w-full bg-[#1f2937] text-[#f9fafb] border border-[#374151] focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6] rounded-xl px-3 py-2.5 text-sm outline-none transition cursor-pointer">
-                            <option value="mensual">Mensual</option>
-                            <option value="tna">TNA (Anual)</option>
-                            <option value="tea">TEA (Anual Ef.)</option>
-                            <option value="diaria">Diaria</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </form>
-
-        <!-- Caja de Resultados -->
-        <section class="mt-5 p-4 bg-[#1f2937] border border-[#374151] rounded-xl" aria-live="polite">
-            <div class="flex items-baseline justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#374151]/70">
-                <span class="text-xs font-medium text-[#9ca3af]">Costo Real Hoy:</span>
-                <span id="resCostoReal" class="text-2xl font-bold text-[#34d399] tracking-tight">$ 0,00</span>
-            </div>
-
-            <div class="space-y-1.5 text-xs sm:text-[13px]">
-                <div class="flex justify-between text-[#d1d5db]">
-                    <span class="text-[#9ca3af]">Valor de cada cuota:</span>
-                    <span id="resCuota" class="font-medium">$ 0,00</span>
-                </div>
-                <div class="flex justify-between text-[#d1d5db]">
-                    <span class="text-[#9ca3af]">Descuento implícito:</span>
-                    <span id="resAhorro" class="font-semibold text-[#34d399]">$ 0,00 (0.0%)</span>
-                </div>
-                <div class="flex justify-between text-[#d1d5db]">
-                    <span class="text-[#9ca3af]">Tasa efectiva mensual:</span>
-                    <span id="resTem" class="font-medium">0.00%</span>
-                </div>
-            </div>
-
-            <!-- Banner de Veredicto Dinámico -->
-            <div id="resVerdict" class="hidden mt-3 pt-3 border-t border-dashed border-[#374151] text-xs sm:text-[13px] font-semibold text-center rounded-lg">
-            </div>
-        </section>
-
-        <!-- Sección Colapsable: Detalle cuota por cuota -->
-        <section class="mt-4">
-            <button type="button" id="toggleDetailBtn" aria-expanded="false"
-                class="w-full flex items-center justify-between px-3.5 py-2.5 bg-[#1f2937]/60 hover:bg-[#1f2937] border border-[#374151] rounded-xl text-xs font-semibold text-[#d1d5db] transition cursor-pointer">
-                <span>Ver detalle cuota por cuota</span>
-                <svg id="detailChevron" class="w-4 h-4 text-[#9ca3af] transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-            </button>
-
-            <div id="detailPanel" class="hidden mt-2 bg-[#1f2937] border border-[#374151] rounded-xl overflow-hidden">
-                <div class="max-h-56 overflow-y-auto">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead class="bg-[#111827] text-[#9ca3af] sticky top-0 border-b border-[#374151]">
-                            <tr>
-                                <th class="py-2 px-3 font-semibold">Cuota</th>
-                                <th class="py-2 px-3 font-semibold text-right">Nominal</th>
-                                <th class="py-2 px-3 font-semibold text-right">Valor hoy</th>
-                            </tr>
-                        </thead>
-                        <tbody id="detailTableBody" class="divide-y divide-[#374151]/50 text-[#d1d5db]">
-                            <!-- Filas generadas dinámicamente -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- Barra de Acciones Inferior -->
-        <footer class="mt-5 pt-4 border-t border-[#1f2937] flex flex-col sm:flex-row gap-2.5">
-            <button type="button" id="clearBtn"
-                class="sm:w-1/3 py-2.5 px-3 rounded-xl bg-[#1f2937] hover:bg-[#374151] text-[#d1d5db] border border-[#374151] text-xs font-semibold transition cursor-pointer active:scale-95">
-                Limpiar
-            </button>
-            <button type="button" id="shareBtn"
-                class="sm:w-2/3 py-2.5 px-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-md transition cursor-pointer active:scale-95 flex items-center justify-center gap-1.5">
-                <span>🔗</span> Copiar enlace con estos datos
-            </button>
-        </footer>
-    </main>
-
-    <!-- Notificación Toast (reemplaza alert()) -->
-    <div id="toast" role="status" aria-live="polite"
-        class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-[#1f2937] border border-[#374151] text-xs font-medium text-[#f9fafb] shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 text-center max-w-[90vw]">
+<body data-theme="dark">
+  <main class="app">
+    <div class="header">
+      <div>
+        <h1 class="title">Valor actual en cuotas</h1>
+        <p class="subtitle">Calculá cuánto vale hoy lo que pagás en cuotas</p>
+      </div>
     </div>
 
-    <script>
-        (function () {
-            'use strict';
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabSingle" type="button" role="tab" aria-selected="true">
+        Valor actual
+      </button>
+      <button class="tab-btn" id="tabCompare" type="button" role="tab" aria-selected="false">
+        Comparación A vs B
+      </button>
+    </div>
 
-            // Referencias al DOM
-            const el = (id) => document.getElementById(id);
-            const inputPrecio = el('precio');
-            const inputCuotas = el('cuotas');
-            const inputContado = el('contado');
-            const inputTasa = el('tasa');
-            const selectPeriodo = el('periodo');
-            const pasteBtn = el('pasteBtn');
-            const clearBtn = el('clearBtn');
-            const shareBtn = el('shareBtn');
-            const toggleDetailBtn = el('toggleDetailBtn');
-            const detailPanel = el('detailPanel');
-            const detailChevron = el('detailChevron');
-            const detailTableBody = el('detailTableBody');
-            const toastEl = el('toast');
-            const cuotaPills = document.querySelectorAll('.cuota-pill');
+    <!-- PANTALLA 1: SOLO VALOR ACTUAL -->
+    <section class="view-panel active" id="viewSingle">
+      <div class="field">
+        <label for="precio">
+          <span>Total a pagar en cuotas ($)</span>
+          <button class="action-pill" id="pastePriceBtn" type="button">Pegar precio</button>
+        </label>
+        <input type="number" id="precio" placeholder="Ej: 150000" min="0" step="any" />
+      </div>
 
-            // Formateador de moneda argentina
-            const fmtARS = new Intl.NumberFormat('es-AR', {
-                style: 'currency',
-                currency: 'ARS',
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
+      <div class="row">
+        <div class="field" style="flex: 1;">
+          <label for="cuotas">Cuotas</label>
+          <input type="number" id="cuotas" value="3" min="1" max="120" step="1" />
+          <div class="presets" id="cuotasPresets">
+            <button class="preset-btn" type="button" data-c="3">3</button>
+            <button class="preset-btn" type="button" data-c="6">6</button>
+            <button class="preset-btn" type="button" data-c="9">9</button>
+            <button class="preset-btn" type="button" data-c="12">12</button>
+            <button class="preset-btn" type="button" data-c="18">18</button>
+          </div>
+        </div>
+
+        <div class="field" style="flex: 1.2;">
+          <label for="contado">Precio contado (opcional)</label>
+          <input type="number" id="contado" placeholder="Si hay descuento" min="0" step="any" />
+          <span class="label-hint">Para comparar contra pagar hoy</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="tasa">Tasa de inversión (%)</label>
+        <span class="label-hint" style="margin-top: 0; margin-bottom: 5px;">
+          costo de oportunidad: lo que ganás dejando esa plata invertida
+        </span>
+        <div class="row">
+          <input type="number" id="tasa" value="3.5" min="0" step="0.1" style="flex: 1;" />
+          <select id="periodo" style="flex: 1.45;">
+            <option value="mensual">Mensual</option>
+            <option value="tna">Anual nominal (TNA)</option>
+            <option value="tea">Anual efectiva (TEA)</option>
+            <option value="diaria">Diaria</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="extra-toggle" id="extraToggle" type="button" aria-expanded="false">
+        <span>Gastos extra e inflación (opcional)</span>
+        <span id="extraArrow">+</span>
+      </button>
+
+      <div class="extra-box" id="extraBox">
+        <div class="row">
+          <div class="field" style="flex: 1; margin-bottom: 0;">
+            <label for="gastos">Gastos fijos ($)</label>
+            <input type="number" id="gastos" placeholder="Ej: 2500" min="0" step="any" />
+            <span class="label-hint">Se suman al total de hoy</span>
+          </div>
+          <div class="field" style="flex: 1; margin-bottom: 0;">
+            <label for="inflacion">Inflación mensual (%)</label>
+            <input type="number" id="inflacion" placeholder="Ej: 2.5" min="0" step="0.1" />
+            <span class="label-hint">Ajusta el rendimiento real</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="results">
+        <div class="res-main">
+          <span class="res-label">Valor actual:</span>
+          <span class="res-value" id="resValorActual">$ 0,00</span>
+        </div>
+
+        <div class="res-sub">
+          <span>Cada cuota es de:</span>
+          <strong id="resCuota">3x $ 0,00</strong>
+        </div>
+
+        <div class="res-sub">
+          <span>Ahorro real por pagar en cuotas:</span>
+          <span class="badge" id="resAhorroReal">$ 0,00 (0,0%)</span>
+        </div>
+
+        <div class="res-sub">
+          <span>Lo que ganás dejando esa plata invertida:</span>
+          <strong id="resGananciaInversion">$ 0,00</strong>
+        </div>
+
+        <div class="res-sub">
+          <span>Tasa mensual equivalente:</span>
+          <strong id="resTem">0,00%</strong>
+        </div>
+
+        <div class="verdict" id="resVerdict" style="display: none;"></div>
+      </div>
+
+      <details class="schedule">
+        <summary>Ver detalle cuota por cuota</summary>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cuota</th>
+                <th>Cuota ($)</th>
+                <th>Valor actual</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <button class="btn-secondary" id="copyLinkBtn" type="button">
+        Copiar enlace con estos datos
+      </button>
+      <div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- PANTALLA 2: COMPARACIÓN A VS B (HASTA 3 OPCIONES) -->
+    <section class="view-panel" id="viewCompare">
+      <div class="cmp-top-bar">
+        <span class="cmp-rate-note" id="cmpRateSummary">Usando tasa: 3,5% Mensual</span>
+        <button class="btn-small" id="addOptionBtn" type="button">+ Agregar opción</button>
+      </div>
+
+      <div id="compareList"></div>
+
+      <div class="verdict" id="cmpWinnerBox" style="display: none;"></div>
+    </section>
+
+    <!-- BARRA INFERIOR: HISTORIAL, APP Y TEMA -->
+    <footer class="bottom-bar">
+      <button class="bottom-btn" id="historyBtn" type="button">
+        <span>Historial</span>
+        <span id="historyCount">(0)</span>
+      </button>
+      <button class="bottom-btn" id="appGuideBtn" type="button">
+        <span>App</span>
+      </button>
+      <button class="bottom-btn" id="themeBtn" type="button">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Claro</span>
+      </button>
+    </footer>
+
+    <div class="drawer-box" id="historyDrawer">
+      <div class="drawer-header">
+        <span>Últimas consultas</span>
+        <button class="link-danger" id="clearHistoryBtn" type="button">Borrar todo</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <div class="drawer-box" id="appDrawer">
+      <div class="drawer-header">
+        <span>Instalar como app en el celular</span>
+        <button class="link-danger" id="closeAppDrawerBtn" type="button" style="color: var(--text-muted);">Cerrar</button>
+      </div>
+      <div class="app-guide">
+        <p><strong>En Android (Chrome):</strong> tocá el menú de los tres puntos arriba a la derecha y elegí <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</p>
+        <p><strong>En iPhone (Safari):</strong> tocá el botón <strong>Compartir</strong> y elegí <strong>"Agregar a inicio"</strong>.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        tasa: 'ccr_v3_tasa',
+        periodo: 'ccr_v3_periodo',
+        cuotas: 'ccr_v3_cuotas',
+        inflacion: 'ccr_v3_inflacion',
+        gastos: 'ccr_v3_gastos',
+        theme: 'ccr_v3_theme',
+        history: 'ccr_v3_history',
+        compare: 'ccr_v3_compare'
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      const fmtMoney = new Intl.NumberFormat('es-AR', {
+        style: 'currency',
+        currency: 'ARS',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      function safeGet(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          localStorage.setItem(key, val);
+        } catch (_) {}
+      }
+
+      // Configura manifest PWA dinámico para poder agregar a pantalla de inicio
+      function setupPWA() {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#2563eb"/><text x="64" y="82" text-anchor="middle" font-size="64" fill="#ffffff" font-family="sans-serif">🧮</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
+
+        const appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.href = iconUrl;
+        document.head.appendChild(appleLink);
+
+        const manifest = {
+          name: 'Valor Actual en Cuotas',
+          short_name: 'Cuotas Hoy',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#090d16',
+          theme_color: '#2563eb',
+          icons: [
+            {
+              src: iconUrl,
+              sizes: '128x128 192x192 512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        try {
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(manifestLink);
+        } catch (_) {}
+      }
+
+      function applyTheme(theme) {
+        const nextTheme = theme === 'light' ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', nextTheme);
+        safeSet(STORAGE_KEYS.theme, nextTheme);
+        el('metaThemeColor').setAttribute('content', nextTheme === 'light' ? '#f1f5f9' : '#2563eb');
+        if (nextTheme === 'light') {
+          el('themeIcon').textContent = '🌙';
+          el('themeLabel').textContent = 'Oscuro';
+        } else {
+          el('themeIcon').textContent = '☀️';
+          el('themeLabel').textContent = 'Claro';
+        }
+      }
+
+      function parsePriceText(rawText) {
+        if (!rawText) return null;
+        const cleaned = String(rawText).replace(/[^\d.,-]/g, '').trim();
+        if (!cleaned) return null;
+
+        if (cleaned.includes(',') && cleaned.includes('.')) {
+          return cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')
+            ? parseFloat(cleaned.replace(/\./g, '').replace(',', '.'))
+            : parseFloat(cleaned.replace(/,/g, ''));
+        }
+        if (cleaned.includes(',')) {
+          const parts = cleaned.split(',');
+          return parts[parts.length - 1].length === 3 && parts.length > 1
+            ? parseFloat(cleaned.replace(/,/g, ''))
+            : parseFloat(cleaned.replace(',', '.'));
+        }
+        if (cleaned.includes('.')) {
+          const parts = cleaned.split('.');
+          if (parts[parts.length - 1].length === 3) {
+            return parseFloat(cleaned.replace(/\./g, ''));
+          }
+        }
+        return parseFloat(cleaned);
+      }
+
+      function getMonthlyRate(ratePct, period) {
+        const r = Math.max(0, Number(ratePct) || 0) / 100;
+        if (period === 'tna') return r / 12;
+        if (period === 'tea') return Math.pow(1 + r, 1 / 12) - 1;
+        if (period === 'diaria') return Math.pow(1 + r, 30) - 1;
+        return r;
+      }
+
+      function getEffectiveDiscountRate(ratePct, period, inflationPct) {
+        const nominalMonthly = getMonthlyRate(ratePct, period);
+        const infMonthly = Math.max(0, Number(inflationPct) || 0) / 100;
+        if (infMonthly <= 0) return nominalMonthly;
+        return Math.max(0, (1 + nominalMonthly) / (1 + infMonthly) - 1);
+      }
+
+      function calcInstallmentPresentValue(totalFinanced, cuotas, gastosFijos, monthlyRate) {
+        const n = Math.max(1, parseInt(cuotas, 10) || 1);
+        const total = Math.max(0, Number(totalFinanced) || 0);
+        const gastos = Math.max(0, Number(gastosFijos) || 0);
+        const cuotaValue = total / n;
+
+        let pvCuotas = 0;
+        if (total > 0) {
+          pvCuotas = monthlyRate === 0
+            ? total
+            : cuotaValue * ((1 - Math.pow(1 + monthlyRate, -n)) / monthlyRate);
+        }
+
+        const valorActual = pvCuotas + gastos;
+        const ahorroReal = Math.max(0, total - valorActual);
+        const ahorroPct = total > 0 ? (ahorroReal / total) * 100 : 0;
+
+        // Ganancia estimada si se deja el capital invertido durante el plazo de las cuotas
+        const capitalBase = valorActual > 0 ? valorActual : total;
+        const factorPlazo = Math.pow(1 + monthlyRate, n) - 1;
+        const gananciaInversion = capitalBase * factorPlazo;
+
+        return {
+          n,
+          cuotaValue,
+          valorActual,
+          ahorroReal,
+          ahorroPct,
+          gananciaInversion
+        };
+      }
+
+      function loadInitialParams() {
+        el('tasa').value = safeGet(STORAGE_KEYS.tasa, '3.5');
+        el('periodo').value = safeGet(STORAGE_KEYS.periodo, 'mensual');
+        el('cuotas').value = safeGet(STORAGE_KEYS.cuotas, '3');
+        el('inflacion').value = safeGet(STORAGE_KEYS.inflacion, '');
+        el('gastos').value = safeGet(STORAGE_KEYS.gastos, '');
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('precio')) el('precio').value = params.get('precio');
+        if (params.has('cuotas')) el('cuotas').value = params.get('cuotas');
+        if (params.has('contado')) el('contado').value = params.get('contado');
+        if (params.has('tasa')) el('tasa').value = params.get('tasa');
+        if (params.has('periodo')) el('periodo').value = params.get('periodo');
+        if (params.has('inflacion')) el('inflacion').value = params.get('inflacion');
+        if (params.has('gastos')) el('gastos').value = params.get('gastos');
+      }
+
+      function syncPresetButtons(cuotasNum) {
+        document.querySelectorAll('#cuotasPresets .preset-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.c) === cuotasNum);
+        });
+      }
+
+      function renderSchedule(cuotaValue, n, monthlyRate) {
+        const tbody = el('scheduleBody');
+        if (cuotaValue <= 0) {
+          tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-faint);padding:10px;">Ingresá un monto para ver el detalle</td></tr>';
+          return;
+        }
+        const rows = [];
+        for (let i = 1; i <= n; i++) {
+          const pvCuota = monthlyRate === 0 ? cuotaValue : cuotaValue / Math.pow(1 + monthlyRate, i);
+          rows.push(
+            `<tr><td>Cuota ${i}</td><td>${fmtMoney.format(cuotaValue)}</td><td>${fmtMoney.format(pvCuota)}</td></tr>`
+          );
+        }
+        tbody.innerHTML = rows.join('');
+      }
+
+      // --- HISTORIAL ---
+      function getHistory() {
+        try {
+          const raw = JSON.parse(safeGet(STORAGE_KEYS.history, '[]'));
+          return Array.isArray(raw) ? raw : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveHistoryItem(item) {
+        if (!item || item.precio <= 0) return;
+        const list = getHistory();
+        const sig = `${item.precio}|${item.cuotas}|${item.tasa}|${item.periodo}|${item.contado}|${item.gastos}|${item.inflacion}`;
+        const filtered = list.filter((x) => x.sig !== sig);
+        filtered.unshift({ ...item, sig, id: Date.now() });
+        const trimmed = filtered.slice(0, 10);
+        safeSet(STORAGE_KEYS.history, JSON.stringify(trimmed));
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const list = getHistory();
+        el('historyCount').textContent = `(${list.length})`;
+        const container = el('historyList');
+        if (!list.length) {
+          container.innerHTML = '<p class="empty-msg">Todavía no hay consultas guardadas.</p>';
+          return;
+        }
+        container.innerHTML = list.map((item) => `
+          <button class="history-item" type="button" data-id="${item.id}">
+            <div>
+              <div class="history-main">${fmtMoney.format(item.precio)} en ${item.cuotas} cuotas</div>
+              <div class="history-sub">Tasa ${item.tasa}% (${item.periodo})</div>
+            </div>
+            <div class="history-val">${fmtMoney.format(item.valorActual)}</div>
+          </button>
+        `).join('');
+
+        container.querySelectorAll('.history-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = getHistory().find((x) => String(x.id) === btn.dataset.id);
+            if (!found) return;
+            el('precio').value = found.precio || '';
+            el('cuotas').value = found.cuotas || '3';
+            el('contado').value = found.contado || '';
+            el('tasa').value = found.tasa || '3.5';
+            el('periodo').value = found.periodo || 'mensual';
+            el('gastos').value = found.gastos || '';
+            el('inflacion').value = found.inflacion || '';
+            switchTab('single');
+            calculateSingle(false);
+          });
+        });
+      }
+
+      // --- COMPARACIÓN A VS B (HASTA 3 OPCIONES) ---
+      const defaultCompareOptions = [
+        { id: 1, mode: 'cuotas', monto: '150000', cuotas: '3' },
+        { id: 2, mode: 'cuotas', monto: '165000', cuotas: '6' }
+      ];
+
+      function getCompareOptions() {
+        try {
+          const parsed = JSON.parse(safeGet(STORAGE_KEYS.compare, ''));
+          if (Array.isArray(parsed) && parsed.length >= 2 && parsed.length <= 3) {
+            return parsed.map((opt, idx) => ({
+              id: idx + 1,
+              mode: opt.mode === 'contado' ? 'contado' : 'cuotas',
+              monto: opt.monto ?? '',
+              cuotas: opt.cuotas ?? '6'
+            }));
+          }
+        } catch (_) {}
+        return defaultCompareOptions.map((o) => ({ ...o }));
+      }
+
+      let compareOptions = getCompareOptions();
+
+      function saveCompareOptions() {
+        safeSet(STORAGE_KEYS.compare, JSON.stringify(compareOptions));
+      }
+
+      function renderCompareStructure() {
+        const container = el('compareList');
+        const periodLabel = el('periodo').options[el('periodo').selectedIndex]?.text || 'Mensual';
+        el('cmpRateSummary').textContent = `Tasa: ${el('tasa').value || 0}% ${periodLabel}`;
+        el('addOptionBtn').disabled = compareOptions.length >= 3;
+
+        container.innerHTML = compareOptions.map((opt, index) => {
+          const optionLabel = `Opción ${index + 1}`;
+          const isCuotas = opt.mode === 'cuotas';
+          return `
+            <div class="option-card" id="cmpCard_${opt.id}" data-id="${opt.id}">
+              <div class="option-head">
+                <span class="option-title">${optionLabel}</span>
+                <div class="option-actions">
+                  <select class="mode-select cmp-mode" data-id="${opt.id}" aria-label="Tipo de pago de ${optionLabel}">
+                    <option value="cuotas" ${isCuotas ? 'selected' : ''}>Cuotas</option>
+                    <option value="contado" ${!isCuotas ? 'selected' : ''}>Contado</option>
+                  </select>
+                  ${compareOptions.length > 2
+                    ? `<button class="btn-remove cmp-remove" type="button" data-id="${opt.id}" title="Quitar opción">×</button>`
+                    : ''}
+                </div>
+              </div>
+              <div class="row">
+                <div class="field" style="flex: 1.4; margin-bottom: 0;">
+                  <label>${isCuotas ? 'Total en cuotas ($)' : 'Precio contado ($)'}</label>
+                  <input type="number" class="cmp-monto" data-id="${opt.id}" value="${opt.monto}" placeholder="Ej: 150000" min="0" step="any" />
+                </div>
+                ${isCuotas ? `
+                  <div class="field" style="flex: 0.9; margin-bottom: 0;">
+                    <label>Cuotas</label>
+                    <input type="number" class="cmp-cuotas" data-id="${opt.id}" value="${opt.cuotas}" min="1" max="120" step="1" />
+                  </div>
+                ` : ''}
+              </div>
+              <div class="option-summary">
+                <span id="cmpDetail_${opt.id}" style="color: var(--text-muted);">Ingresá un monto</span>
+                <span class="option-val" id="cmpVal_${opt.id}">$ 0,00</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.cmp-mode').forEach((sel) => {
+          sel.addEventListener('change', (e) => {
+            const id = Number(e.target.dataset.id);
+            const target = compareOptions.find((o) => o.id === id);
+            if (target) {
+              target.mode = e.target.value;
+              saveCompareOptions();
+              renderCompareStructure();
+              calculateCompare();
+            }
+          });
+        });
+
+        container.querySelectorAll('.cmp-monto').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const id = Number(e.target.dataset.id);
+            const target = compareOptions.find((o) => o.id === id);
+            if (target) {
+              target.monto = e.target.value;
+              saveCompareOptions();
+              calculateCompare();
+            }
+          });
+        });
+
+        container.querySelectorAll('.cmp-cuotas').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const id = Number(e.target.dataset.id);
+            const target = compareOptions.find((o) => o.id === id);
+            if (target) {
+              target.cuotas = e.target.value;
+              saveCompareOptions();
+              calculateCompare();
+            }
+          });
+        });
+
+        container.querySelectorAll('.cmp-remove').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const id = Number(e.target.dataset.id);
+            if (compareOptions.length > 2) {
+              compareOptions = compareOptions.filter((o) => o.id !== id);
+              saveCompareOptions();
+              renderCompareStructure();
+              calculateCompare();
+            }
+          });
+        });
+      }
+
+      function calculateCompare() {
+        const monthlyRate = getEffectiveDiscountRate(
+          el('tasa').value,
+          el('periodo').value,
+          el('inflacion').value
+        );
+
+        const evaluated = compareOptions.map((opt, idx) => {
+          const monto = Math.max(0, parseFloat(opt.monto) || 0);
+          const n = Math.max(1, parseInt(opt.cuotas, 10) || 1);
+          let valorActual = 0;
+          let detailText = 'Sin monto';
+
+          if (monto > 0) {
+            if (opt.mode === 'contado') {
+              valorActual = monto;
+              detailText = 'Pago hoy de contado';
+            } else {
+              const res = calcInstallmentPresentValue(monto, n, 0, monthlyRate);
+              valorActual = res.valorActual;
+              detailText = `${n}x ${fmtMoney.format(res.cuotaValue)} · hoy`;
+            }
+          }
+
+          const card = el(`cmpCard_${opt.id}`);
+          const titleEl = card ? card.querySelector('.option-title') : null;
+          if (titleEl) {
+            titleEl.innerHTML = `Opción ${idx + 1}`;
+          }
+          if (card) {
+            card.classList.remove('winner');
+          }
+          if (el(`cmpDetail_${opt.id}`)) {
+            el(`cmpDetail_${opt.id}`).textContent = detailText;
+          }
+          if (el(`cmpVal_${opt.id}`)) {
+            el(`cmpVal_${opt.id}`).textContent = fmtMoney.format(valorActual);
+          }
+
+          return { idx, opt, monto, valorActual, card, titleEl };
+        });
+
+        const valid = evaluated.filter((x) => x.monto > 0);
+        const winnerBox = el('cmpWinnerBox');
+
+        if (valid.length < 2) {
+          winnerBox.style.display = 'none';
+          return;
+        }
+
+        let best = valid[0];
+        for (const item of valid) {
+          if (item.valorActual < best.valorActual) {
+            best = item;
+          }
+        }
+
+        if (best.card) {
+          best.card.classList.add('winner');
+        }
+        if (best.titleEl) {
+          best.titleEl.innerHTML = `Opción ${best.idx + 1} <span class="winner-pill">Más conveniente</span>`;
+        }
+
+        const sorted = [...valid].sort((a, b) => a.valorActual - b.valorActual);
+        const second = sorted[1];
+        const diff = second ? second.valorActual - best.valorActual : 0;
+
+        winnerBox.style.display = 'block';
+        winnerBox.style.color = 'var(--good)';
+        winnerBox.textContent = diff >= 1
+          ? `Conviene la Opción ${best.idx + 1} (ahorrás ${fmtMoney.format(diff)} hoy frente a la Opción ${second.idx + 1})`
+          : `Empate muy parejo encabezando la Opción ${best.idx + 1}`;
+      }
+
+      // --- CÁLCULO PRINCIPAL (VALOR ACTUAL) ---
+      let historyTimer = null;
+
+      function calculateSingle(shouldSaveHistory = true) {
+        const precio = Math.max(0, parseFloat(el('precio').value) || 0);
+        const cuotas = Math.max(1, parseInt(el('cuotas').value, 10) || 1);
+        const contado = Math.max(0, parseFloat(el('contado').value) || 0);
+        const tasaRaw = el('tasa').value;
+        const periodo = el('periodo').value;
+        const gastosRaw = el('gastos').value;
+        const inflacionRaw = el('inflacion').value;
+
+        const gastos = Math.max(0, parseFloat(gastosRaw) || 0);
+        const inflacion = Math.max(0, parseFloat(inflacionRaw) || 0);
+
+        safeSet(STORAGE_KEYS.tasa, tasaRaw);
+        safeSet(STORAGE_KEYS.periodo, periodo);
+        safeSet(STORAGE_KEYS.cuotas, String(cuotas));
+        safeSet(STORAGE_KEYS.inflacion, inflacionRaw);
+        safeSet(STORAGE_KEYS.gastos, gastosRaw);
+
+        syncPresetButtons(cuotas);
+
+        const nominalMonthly = getMonthlyRate(tasaRaw, periodo);
+        const effectiveMonthly = getEffectiveDiscountRate(tasaRaw, periodo, inflacion);
+
+        const res = calcInstallmentPresentValue(precio, cuotas, gastos, effectiveMonthly);
+
+        el('resValorActual').textContent = fmtMoney.format(res.valorActual);
+        el('resCuota').textContent = `${res.n}x ${fmtMoney.format(res.cuotaValue)}`;
+        el('resAhorroReal').textContent = `${fmtMoney.format(res.ahorroReal)} (${res.ahorroPct.toFixed(1)}%)`;
+        el('resGananciaInversion').textContent = fmtMoney.format(res.gananciaInversion);
+        el('resTem').textContent = `${(nominalMonthly * 100).toFixed(2)}%`;
+
+        const verdictEl = el('resVerdict');
+        if (precio > 0 && contado > 0) {
+          verdictEl.style.display = 'block';
+          const diff = contado - res.valorActual;
+          if (Math.abs(diff) < 1) {
+            verdictEl.style.color = 'var(--warn)';
+            verdictEl.textContent = 'Están casi iguales entre contado y cuotas';
+          } else if (res.valorActual < contado) {
+            verdictEl.style.color = 'var(--good)';
+            verdictEl.textContent = `Te conviene en CUOTAS (ahorrás ${fmtMoney.format(diff)} hoy)`;
+          } else {
+            verdictEl.style.color = 'var(--bad)';
+            verdictEl.textContent = `Te conviene de CONTADO (ahorrás ${fmtMoney.format(Math.abs(diff))} hoy)`;
+          }
+        } else {
+          verdictEl.style.display = 'none';
+        }
+
+        renderSchedule(res.cuotaValue, res.n, effectiveMonthly);
+        calculateCompare();
+
+        if (shouldSaveHistory && precio > 0) {
+          clearTimeout(historyTimer);
+          historyTimer = setTimeout(() => {
+            saveHistoryItem({
+              precio,
+              cuotas: res.n,
+              contado,
+              tasa: tasaRaw || '0',
+              periodo,
+              gastos: gastosRaw || '',
+              inflacion: inflacionRaw || '',
+              valorActual: res.valorActual
             });
+          }, 900);
+        }
+      }
 
-            // Utilidades seguras para localStorage
-            function getStorage(key, def) {
-                try {
-                    const val = localStorage.getItem(key);
-                    return val !== null ? val : def;
-                } catch (e) {
-                    return def;
-                }
-            }
+      // --- NAVEGACIÓN ENTRE PESTAÑAS ---
+      function switchTab(tabName) {
+        const isSingle = tabName === 'single';
+        el('tabSingle').classList.toggle('active', isSingle);
+        el('tabSingle').setAttribute('aria-selected', String(isSingle));
+        el('tabCompare').classList.toggle('active', !isSingle);
+        el('tabCompare').setAttribute('aria-selected', String(!isSingle));
 
-            function setStorage(key, val) {
-                try {
-                    localStorage.setItem(key, val);
-                } catch (e) {
-                    // Ignorar errores de cuota o modo privado
-                }
-            }
+        el('viewSingle').classList.toggle('active', isSingle);
+        el('viewCompare').classList.toggle('active', !isSingle);
 
-            // Mostrar notificación toast sin usar alert()
-            let toastTimer = null;
-            function showToast(message, isError = false) {
-                toastEl.textContent = message;
-                toastEl.className = `fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl transition-opacity duration-200 z-50 text-center max-w-[90vw] ${
-                    isError
-                        ? 'bg-[#7f1d1d] border-[#f87171] text-[#fef2f2]'
-                        : 'bg-[#1f2937] border-[#3b82f6] text-[#f9fafb]'
-                }`;
-                toastEl.style.opacity = '1';
+        if (!isSingle) {
+          renderCompareStructure();
+          calculateCompare();
+        }
+      }
 
-                clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => {
-                    toastEl.style.opacity = '0';
-                }, 2800);
-            }
+      function showToast(msg) {
+        el('toastMsg').textContent = msg;
+        setTimeout(() => {
+          if (el('toastMsg').textContent === msg) {
+            el('toastMsg').textContent = '';
+          }
+        }, 2600);
+      }
 
-            // Parseo de precios en formato argentino o estadounidense ($, puntos, comas)
-            function parsePriceText(rawText) {
-                if (!rawText) return null;
-                const cleaned = rawText.replace(/[^\d.,]/g, '').trim();
-                if (!cleaned) return null;
+      // --- EVENTOS ---
+      el('tabSingle').addEventListener('click', () => switchTab('single'));
+      el('tabCompare').addEventListener('click', () => switchTab('compare'));
 
-                if (cleaned.includes(',') && cleaned.includes('.')) {
-                    return cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')
-                        ? parseFloat(cleaned.replace(/\./g, '').replace(',', '.'))
-                        : parseFloat(cleaned.replace(/,/g, ''));
-                }
-                if (cleaned.includes(',')) {
-                    const parts = cleaned.split(',');
-                    return parts[parts.length - 1].length === 3 && parts.length > 1
-                        ? parseFloat(cleaned.replace(/,/g, ''))
-                        : parseFloat(cleaned.replace(',', '.'));
-                }
-                if (cleaned.includes('.')) {
-                    const parts = cleaned.split('.');
-                    if (parts[parts.length - 1].length === 3) {
-                        return parseFloat(cleaned.replace(/\./g, ''));
-                    }
-                }
-                return parseFloat(cleaned);
-            }
+      el('pastePriceBtn').addEventListener('click', async () => {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          showToast('Tu navegador no permite pegar directo; usá Ctrl/Cmd + V.');
+          el('precio').focus();
+          return;
+        }
+        try {
+          const text = await navigator.clipboard.readText();
+          const parsed = parsePriceText(text);
+          if (parsed && !isNaN(parsed) && parsed > 0) {
+            el('precio').value = parsed;
+            calculateSingle(true);
+            showToast('Precio pegado desde el portapapeles.');
+          } else {
+            showToast('No encontré un número válido en el portapapeles.');
+          }
+        } catch (_) {
+          showToast('Permiso de portapapeles bloqueado; pegá manual en el campo.');
+          el('precio').focus();
+        }
+      });
 
-            // Conversión de tasa a Tasa Efectiva Mensual (TEM)
-            function obtenerTasaMensual(tasaPct, periodo) {
-                const r = tasaPct / 100;
-                if (periodo === 'tna') return r / 12;
-                if (periodo === 'tea') return Math.pow(1 + r, 1 / 12) - 1;
-                if (periodo === 'diaria') return Math.pow(1 + r, 30) - 1;
-                return r;
-            }
+      document.querySelectorAll('#cuotasPresets .preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el('cuotas').value = btn.dataset.c;
+          calculateSingle(true);
+        });
+      });
 
-            // Actualizar estado visual de los botones rápidos de cuotas
-            function actualizarPillsCuotas(cuotasActuales) {
-                cuotaPills.forEach((btn) => {
-                    const val = parseInt(btn.dataset.cuotas, 10);
-                    if (val === cuotasActuales) {
-                        btn.className = 'cuota-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-[#3b82f6] bg-[#2563eb] text-white transition cursor-pointer';
-                    } else {
-                        btn.className = 'cuota-pill px-2.5 py-1 rounded-lg text-xs font-medium border border-[#374151] bg-[#1f2937] text-[#d1d5db] hover:border-[#3b82f6] transition cursor-pointer';
-                    }
-                });
-            }
+      el('extraToggle').addEventListener('click', () => {
+        const isOpen = el('extraBox').classList.toggle('open');
+        el('extraToggle').setAttribute('aria-expanded', String(isOpen));
+        el('extraArrow').textContent = isOpen ? '−' : '+';
+      });
 
-            // Renderizar tabla de detalle cuota por cuota
-            function renderizarDetalle(precio, cuotas, tem) {
-                if (precio <= 0) {
-                    detailTableBody.innerHTML = `
-                        <tr>
-                            <td colspan="3" class="py-4 px-3 text-center text-[#6b7280]">
-                                Ingresá un precio para ver el detalle.
-                            </td>
-                        </tr>`;
-                    return;
-                }
+      ['precio', 'cuotas', 'contado', 'tasa', 'gastos', 'inflacion'].forEach((id) => {
+        el(id).addEventListener('input', () => calculateSingle(true));
+      });
+      el('periodo').addEventListener('change', () => {
+        renderCompareStructure();
+        calculateSingle(true);
+      });
 
-                const valorCuota = precio / cuotas;
-                const rows = [];
-                for (let i = 1; i <= cuotas; i++) {
-                    const vpCuota = tem === 0 ? valorCuota : valorCuota / Math.pow(1 + tem, i);
-                    rows.push(`
-                        <tr class="hover:bg-[#374151]/30">
-                            <td class="py-2 px-3 font-medium text-[#9ca3af]">#${i}</td>
-                            <td class="py-2 px-3 text-right">${fmtARS.format(valorCuota)}</td>
-                            <td class="py-2 px-3 text-right font-semibold text-[#34d399]">${fmtARS.format(vpCuota)}</td>
-                        </tr>
-                    `);
-                }
-                detailTableBody.innerHTML = rows.join('');
-            }
+      el('copyLinkBtn').addEventListener('click', async () => {
+        const url = new URL(window.location.href);
+        url.search = '';
+        const pairs = {
+          precio: el('precio').value.trim(),
+          cuotas: el('cuotas').value.trim(),
+          contado: el('contado').value.trim(),
+          tasa: el('tasa').value.trim(),
+          periodo: el('periodo').value,
+          gastos: el('gastos').value.trim(),
+          inflacion: el('inflacion').value.trim()
+        };
+        Object.entries(pairs).forEach(([k, v]) => {
+          if (v !== '') url.searchParams.set(k, v);
+        });
+        const shareUrl = url.toString();
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast('Enlace copiado con tus datos.');
+        } catch (_) {
+          showToast('Copiá este enlace: ' + shareUrl);
+        }
+      });
 
-            // Cálculo principal
-            function calcular() {
-                const precio = parseFloat(inputPrecio.value) || 0;
-                const cuotas = Math.min(120, Math.max(1, parseInt(inputCuotas.value, 10) || 1));
-                const contado = parseFloat(inputContado.value) || 0;
-                const tasa = Math.max(0, parseFloat(inputTasa.value) || 0);
-                const periodo = selectPeriodo.value;
+      el('addOptionBtn').addEventListener('click', () => {
+        if (compareOptions.length >= 3) return;
+        const nextId = Math.max(0, ...compareOptions.map((o) => o.id)) + 1;
+        compareOptions.push({ id: nextId, mode: 'cuotas', monto: '', cuotas: '12' });
+        saveCompareOptions();
+        renderCompareStructure();
+        calculateCompare();
+      });
 
-                // Persistir preferencias
-                setStorage('ccr_tasa', inputTasa.value);
-                setStorage('ccr_periodo', periodo);
-                setStorage('ccr_cuotas', String(cuotas));
+      el('historyBtn').addEventListener('click', () => {
+        const willOpen = !el('historyDrawer').classList.contains('open');
+        el('historyDrawer').classList.toggle('open', willOpen);
+        el('historyBtn').classList.toggle('active', willOpen);
+        if (willOpen) {
+          el('appDrawer').classList.remove('open');
+          el('appGuideBtn').classList.remove('active');
+        }
+      });
 
-                actualizarPillsCuotas(cuotas);
+      el('appGuideBtn').addEventListener('click', () => {
+        const willOpen = !el('appDrawer').classList.contains('open');
+        el('appDrawer').classList.toggle('open', willOpen);
+        el('appGuideBtn').classList.toggle('active', willOpen);
+        if (willOpen) {
+          el('historyDrawer').classList.remove('open');
+          el('historyBtn').classList.remove('active');
+        }
+      });
 
-                const tem = obtenerTasaMensual(tasa, periodo);
-                const valorCuota = precio / cuotas;
+      el('closeAppDrawerBtn').addEventListener('click', () => {
+        el('appDrawer').classList.remove('open');
+        el('appGuideBtn').classList.remove('active');
+      });
 
-                let valorPresente = 0;
-                if (precio > 0) {
-                    valorPresente = tem === 0
-                        ? precio
-                        : valorCuota * ((1 - Math.pow(1 + tem, -cuotas)) / tem);
-                }
+      el('clearHistoryBtn').addEventListener('click', () => {
+        safeSet(STORAGE_KEYS.history, '[]');
+        renderHistory();
+      });
 
-                const ahorroPesos = precio - valorPresente;
-                const ahorroPct = precio > 0 ? (ahorroPesos / precio) * 100 : 0;
+      el('themeBtn').addEventListener('click', () => {
+        const current = document.body.getAttribute('data-theme');
+        applyTheme(current === 'light' ? 'dark' : 'light');
+      });
 
-                // Actualizar resultados en pantalla
-                el('resCostoReal').textContent = fmtARS.format(valorPresente);
-                el('resCuota').textContent = `${cuotas}x ${fmtARS.format(valorCuota)}`;
-                el('resAhorro').textContent = `${fmtARS.format(ahorroPesos)} (${ahorroPct.toFixed(1)}%)`;
-                el('resTem').textContent = `${(tem * 100).toFixed(2)}%`;
-
-                // Veredicto dinámico
-                const verdictEl = el('resVerdict');
-                if (precio > 0 && contado > 0) {
-                    verdictEl.classList.remove('hidden');
-                    const diff = contado - valorPresente;
-                    if (Math.abs(diff) < 1) {
-                        verdictEl.style.color = '#fbbf24';
-                        verdictEl.textContent = 'Empate técnico entre contado y cuotas';
-                    } else if (valorPresente < contado) {
-                        verdictEl.style.color = '#34d399';
-                        verdictEl.textContent = `Conviene CUOTAS (ahorrás ${fmtARS.format(diff)} hoy)`;
-                    } else {
-                        verdictEl.style.color = '#f87171';
-                        verdictEl.textContent = `Conviene CONTADO (ahorrás ${fmtARS.format(Math.abs(diff))} hoy)`;
-                    }
-                } else {
-                    verdictEl.classList.add('hidden');
-                }
-
-                // Actualizar tabla de detalle
-                renderizarDetalle(precio, cuotas, tem);
-            }
-
-            // Pegar precio desde el portapapeles
-            pasteBtn.addEventListener('click', async () => {
-                try {
-                    if (!navigator.clipboard || !navigator.clipboard.readText) {
-                        throw new Error('Clipboard API no disponible');
-                    }
-                    const text = await navigator.clipboard.readText();
-                    const parsed = parsePriceText(text);
-                    if (parsed !== null && !isNaN(parsed) && parsed > 0) {
-                        inputPrecio.value = parsed;
-                        calcular();
-                        showToast('Precio pegado correctamente');
-                    } else {
-                        showToast('No se encontró un número válido en el portapapeles', true);
-                    }
-                } catch (err) {
-                    showToast('Permiso denegado. Pegá el precio manualmente (Ctrl+V)', true);
-                    inputPrecio.focus();
-                }
-            });
-
-            // Botones rápidos de cuotas
-            cuotaPills.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    inputCuotas.value = btn.dataset.cuotas;
-                    calcular();
-                });
-            });
-
-            // Colapsar / expandir detalle cuota por cuota
-            toggleDetailBtn.addEventListener('click', () => {
-                const isHidden = detailPanel.classList.toggle('hidden');
-                toggleDetailBtn.setAttribute('aria-expanded', String(!isHidden));
-                detailChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
-            });
-
-            // Botón Limpiar
-            clearBtn.addEventListener('click', () => {
-                inputPrecio.value = '';
-                inputContado.value = '';
-                // Limpiar parámetros de la URL sin recargar
-                if (window.history && window.history.replaceState) {
-                    const cleanUrl = window.location.pathname;
-                    window.history.replaceState({}, document.title, cleanUrl);
-                }
-                calcular();
-                inputPrecio.focus();
-                showToast('Campos limpiados');
-            });
-
-            // Botón Copiar enlace con estos datos
-            shareBtn.addEventListener('click', () => {
-                const params = new URLSearchParams();
-                if (inputPrecio.value) params.set('precio', inputPrecio.value);
-                if (inputCuotas.value) params.set('cuotas', inputCuotas.value);
-                if (inputContado.value) params.set('contado', inputContado.value);
-                if (inputTasa.value) params.set('tasa', inputTasa.value);
-                if (selectPeriodo.value) params.set('periodo', selectPeriodo.value);
-
-                const newUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
-
-                // Actualizar la barra de direcciones si es posible
-                try {
-                    window.history.replaceState({}, document.title, newUrl);
-                } catch (e) {
-                    // Ignorar en entornos restringidos
-                }
-
-                // Copiar usando execCommand para máxima compatibilidad (incluyendo iframes)
-                const tempInput = document.createElement('textarea');
-                tempInput.value = newUrl;
-                tempInput.style.position = 'fixed';
-                tempInput.style.opacity = '0';
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                tempInput.setSelectionRange(0, 99999);
-
-                try {
-                    document.execCommand('copy');
-                    showToast('Enlace copiado al portapapeles');
-                } catch (err) {
-                    showToast('No se pudo copiar el enlace automáticamente', true);
-                } finally {
-                    document.body.removeChild(tempInput);
-                }
-            });
-
-            // Cargar estado inicial (prioridad: parámetros URL > localStorage > defaults)
-            function inicializar() {
-                const params = new URLSearchParams(window.location.search);
-
-                const savedTasa = getStorage('ccr_tasa', '3.5');
-                const savedPeriodo = getStorage('ccr_periodo', 'mensual');
-                const savedCuotas = getStorage('ccr_cuotas', '3');
-
-                inputTasa.value = params.get('tasa') ?? savedTasa;
-                selectPeriodo.value = params.get('periodo') ?? savedPeriodo;
-                inputCuotas.value = params.get('cuotas') ?? savedCuotas;
-
-                if (params.has('precio')) inputPrecio.value = params.get('precio');
-                if (params.has('contado')) inputContado.value = params.get('contado');
-
-                // Escuchar cambios en los inputs
-                [inputPrecio, inputCuotas, inputContado, inputTasa].forEach((inp) => {
-                    inp.addEventListener('input', calcular);
-                });
-                selectPeriodo.addEventListener('change', calcular);
-
-                calcular();
-            }
-
-            inicializar();
-        })();
-    </script>
+      // --- ARRANQUE ---
+      setupPWA();
+      applyTheme(safeGet(STORAGE_KEYS.theme, 'dark'));
+      loadInitialParams();
+      renderCompareStructure();
+      renderHistory();
+      calculateSingle(false);
+    })();
+  </script>
 </body>
 </html>
