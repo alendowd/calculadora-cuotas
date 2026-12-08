@@ -261,45 +261,52 @@
       border-color: var(--accent-pill-border);
     }
 
-    details.collapsed-box {
-      margin-bottom: 10px;
+    details.mini-details {
+      margin-top: 6px;
       background: var(--bg-surface);
       border: 1px solid var(--border-soft);
-      border-radius: 9px;
-      padding: 7px 10px;
+      border-radius: 8px;
+      padding: 6px 9px;
     }
 
-    details.collapsed-box > summary {
+    details.mini-details > summary {
       cursor: pointer;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--accent-soft);
       user-select: none;
       list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
 
-    details.collapsed-box > summary::-webkit-details-marker {
+    details.mini-details > summary::-webkit-details-marker {
       display: none;
     }
 
-    details.collapsed-box > summary::after {
-      content: "+";
-      font-size: 13px;
-      font-weight: 700;
+    details.gastos-micro {
+      margin-bottom: 10px;
+      background: transparent;
+      border: 1px dashed var(--border-soft);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    details.gastos-micro > summary {
+      cursor: pointer;
+      font-size: 10.5px;
+      font-weight: 600;
       color: var(--text-faint);
+      user-select: none;
+      list-style: none;
     }
 
-    details.collapsed-box[open] > summary::after {
-      content: "−";
+    details.gastos-micro > summary::-webkit-details-marker {
+      display: none;
     }
 
-    .collapsed-inner {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
+    .gastos-micro-inner {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-soft);
     }
 
     .results {
@@ -345,6 +352,17 @@
       color: var(--good);
       font-weight: 700;
       text-align: right;
+    }
+
+    .inf-impact-box {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-soft);
     }
 
     .verdict {
@@ -744,6 +762,26 @@
             <button class="preset-btn" type="button" data-d="45">45d</button>
             <button class="preset-btn" type="button" data-d="60">60d</button>
           </div>
+          <details class="mini-details" id="calendarDetails">
+            <summary>Calcular por fecha, cierre y vencimiento</summary>
+            <div style="margin-top: 8px;">
+              <div class="field" style="margin-bottom: 8px;">
+                <label for="fechaCompra">Fecha de compra</label>
+                <input type="date" id="fechaCompra" />
+              </div>
+              <div class="row">
+                <div class="field" style="flex: 1; margin-bottom: 0;">
+                  <label for="diaCierre">Día cierre</label>
+                  <input type="number" id="diaCierre" placeholder="Ej: 24" min="1" max="31" step="1" />
+                </div>
+                <div class="field" style="flex: 1; margin-bottom: 0;">
+                  <label for="diaVenc">Día venc.</label>
+                  <input type="number" id="diaVenc" placeholder="Ej: 5" min="1" max="31" step="1" />
+                </div>
+              </div>
+              <span class="label-hint" id="calendarHint">Completá los datos para calcular los días exactos</span>
+            </div>
+          </details>
         </div>
 
         <div class="field" style="flex: 1.2;">
@@ -769,24 +807,27 @@
         </div>
       </div>
 
-      <details class="collapsed-box" id="inflationBox">
-        <summary>Inflación estimada (opcional)</summary>
-        <div class="collapsed-inner">
-          <div class="field" style="margin-bottom: 0;">
-            <label for="inflacion">Inflación mensual (%)</label>
-            <input type="number" id="inflacion" placeholder="Ej: 2.5" min="0" step="0.1" />
-            <span class="label-hint" id="realRateHint">Compara tu tasa de inversión frente a la inflación</span>
-          </div>
+      <div class="field">
+        <label for="inflacion">
+          <span>Inflación estimada (%)</span>
+          <button class="action-pill" id="refreshInfBtn" type="button" title="Consultar inflación interanual en Veredicta">Actualizar</button>
+        </label>
+        <div class="row">
+          <input type="number" id="inflacion" placeholder="Cargando..." min="0" step="0.1" style="flex: 1;" />
+          <select id="infPeriodo" style="flex: 1.15;">
+            <option value="anual" selected>Anual</option>
+            <option value="mensual">Mensual</option>
+          </select>
         </div>
-      </details>
+        <span class="label-hint" id="infEquivHint">Buscando inflación interanual actualizada en Veredicta...</span>
+      </div>
 
-      <details class="collapsed-box" id="expensesBox">
+      <details class="gastos-micro" id="gastosMicro">
         <summary>Gastos fijos (opcional)</summary>
-        <div class="collapsed-inner">
+        <div class="gastos-micro-inner">
           <div class="field" style="margin-bottom: 0;">
             <label for="gastos">Gastos fijos ($)</label>
-            <input type="number" id="gastos" placeholder="Ej: 2500" min="0" step="any" />
-            <span class="label-hint">Se suman al total de hoy</span>
+            <input type="number" id="gastos" placeholder="0" min="0" step="any" />
           </div>
         </div>
       </details>
@@ -818,14 +859,21 @@
         </div>
 
         <div class="res-sub">
-          <span>Tasa mensual equivalente:</span>
+          <span>Tasa mensual de inversión:</span>
           <strong id="resTem">0,00%</strong>
         </div>
 
         <div class="res-sub" id="rowTasaReal" style="display: none;">
-          <span>Tasa real vs. inflación:</span>
+          <span>Tasa real (inversión vs. inflación):</span>
           <strong id="resTasaReal">0,00%</strong>
         </div>
+
+        <div class="res-sub" id="rowDescuentoMinimo" style="display: none;">
+          <span>Descuento mínimo de contado para convenir:</span>
+          <strong id="resDescuentoMinimo" style="color: var(--accent-soft);">0,0%</strong>
+        </div>
+
+        <div class="inf-impact-box" id="infImpactBox" style="display: none;"></div>
 
         <div class="verdict" id="resVerdict" style="display: none;"></div>
       </div>
@@ -895,6 +943,7 @@
       <div class="app-guide">
         <p><strong>En Android (Chrome):</strong> tocá el menú de los tres puntos arriba a la derecha y elegí <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</p>
         <p><strong>En iPhone (Safari):</strong> tocá el botón <strong>Compartir</strong> y elegí <strong>"Agregar a inicio"</strong>.</p>
+        <p>Para usarla sin internet en GitHub Pages, creá un archivo <code>sw.js</code> en la raíz de tu repo con el código que te pasé.</p>
       </div>
     </div>
   </main>
@@ -903,17 +952,23 @@
     (function () {
       'use strict';
 
+      const VEREDICTA_URL = 'https://veredicta.com.ar/valores/inflacion-interanual';
+      const FALLBACK_INF_ANNUAL = 33.1;
+
       const STORAGE_KEYS = {
-        payMode: 'ccr_v4_paymode',
-        tasa: 'ccr_v4_tasa',
-        periodo: 'ccr_v4_periodo',
-        cuotas: 'ccr_v4_cuotas',
-        dias: 'ccr_v4_dias',
-        inflacion: 'ccr_v4_inflacion',
-        gastos: 'ccr_v4_gastos',
-        theme: 'ccr_v4_theme',
-        history: 'ccr_v4_history',
-        compare: 'ccr_v4_compare'
+        payMode: 'ccr_v6_paymode',
+        tasa: 'ccr_v6_tasa',
+        periodo: 'ccr_v6_periodo',
+        cuotas: 'ccr_v6_cuotas',
+        dias: 'ccr_v6_dias',
+        inflacion: 'ccr_v6_inflacion',
+        infPeriodo: 'ccr_v6_inf_periodo',
+        infCachedVal: 'ccr_v6_inf_cached_val',
+        infCachedTime: 'ccr_v6_inf_cached_time',
+        gastos: 'ccr_v6_gastos',
+        theme: 'ccr_v6_theme',
+        history: 'ccr_v6_history',
+        compare: 'ccr_v6_compare'
       };
 
       const el = (id) => document.getElementById(id);
@@ -926,6 +981,7 @@
       });
 
       let currentPayMode = 'cuotas';
+      let infSourceStatus = '';
 
       function safeGet(key, fallback) {
         try {
@@ -975,6 +1031,10 @@
           manifestLink.href = URL.createObjectURL(blob);
           document.head.appendChild(manifestLink);
         } catch (_) {}
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
       }
 
       function applyTheme(theme) {
@@ -1016,6 +1076,105 @@
         return parseFloat(cleaned);
       }
 
+      function extractAnnualInflationFromText(rawHtmlOrText) {
+        if (!rawHtmlOrText) return null;
+        const cleanText = rawHtmlOrText
+          .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+          .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ');
+
+        const patterns = [
+          /inflaci[oó]n\s+interanual[^0-9]{0,60}(\d{1,3}(?:[.,]\d{1,2})?)\s*%/i,
+          /ipc\s+indec[^0-9]{0,60}(\d{1,3}(?:[.,]\d{1,2})?)\s*%/i,
+          /(\d{1,3}(?:[.,]\d{1,2})?)\s*%\s*,?\s*vigente\s+desde/i
+        ];
+
+        for (const re of patterns) {
+          const match = cleanText.match(re);
+          if (match && match[1]) {
+            const num = parseFloat(match[1].replace(',', '.'));
+            if (!isNaN(num) && num > 0 && num < 500) {
+              return num;
+            }
+          }
+        }
+        return null;
+      }
+
+      async function fetchWithTimeout(url, timeoutMs = 4500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const resp = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return await resp.text();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchLatestVeredictaInflation(force = false) {
+        const btn = el('refreshInfBtn');
+        if (btn) btn.textContent = '...';
+
+        const cachedVal = parseFloat(safeGet(STORAGE_KEYS.infCachedVal, ''));
+        const cachedTime = Number(safeGet(STORAGE_KEYS.infCachedTime, '0'));
+        const twelveHoursMs = 12 * 60 * 60 * 1000;
+
+        if (!force && !isNaN(cachedVal) && cachedVal > 0 && (Date.now() - cachedTime) < twelveHoursMs) {
+          if (!el('inflacion').value) {
+            el('inflacion').value = String(cachedVal);
+            el('infPeriodo').value = 'anual';
+          }
+          infSourceStatus = `Interanual Veredicta (caché): ${String(cachedVal).replace('.', ',')}% anual`;
+          if (btn) btn.textContent = 'Actualizar';
+          calculateSingle(false);
+          return;
+        }
+
+        const endpoints = [
+          VEREDICTA_URL,
+          'https://api.allorigins.win/raw?url=' + encodeURIComponent(VEREDICTA_URL),
+          'https://r.jina.ai/http://' + VEREDICTA_URL.replace(/^https?:\/\//, '')
+        ];
+
+        let foundRate = null;
+        for (const ep of endpoints) {
+          try {
+            const text = await fetchWithTimeout(ep, 4500);
+            const parsed = extractAnnualInflationFromText(text);
+            if (parsed !== null) {
+              foundRate = parsed;
+              break;
+            }
+          } catch (_) {}
+        }
+
+        if (foundRate !== null) {
+          safeSet(STORAGE_KEYS.infCachedVal, String(foundRate));
+          safeSet(STORAGE_KEYS.infCachedTime, String(Date.now()));
+          el('inflacion').value = String(foundRate);
+          el('infPeriodo').value = 'anual';
+          infSourceStatus = `Actualizada desde Veredicta: ${String(foundRate).replace('.', ',')}% interanual`;
+        } else if (!isNaN(cachedVal) && cachedVal > 0) {
+          if (!el('inflacion').value) {
+            el('inflacion').value = String(cachedVal);
+            el('infPeriodo').value = 'anual';
+          }
+          infSourceStatus = `Sin conexión en vivo; usando último valor guardado: ${String(cachedVal).replace('.', ',')}% anual`;
+        } else {
+          if (!el('inflacion').value) {
+            el('inflacion').value = String(FALLBACK_INF_ANNUAL);
+            el('infPeriodo').value = 'anual';
+          }
+          infSourceStatus = `Referencia Veredicta: ${String(FALLBACK_INF_ANNUAL).replace('.', ',')}% interanual (podés editarlo)`;
+        }
+
+        if (btn) btn.textContent = 'Actualizar';
+        calculateSingle(false);
+      }
+
       function getMonthlyRate(ratePct, period) {
         const r = Math.max(0, Number(ratePct) || 0) / 100;
         if (period === 'tna') return r / 12;
@@ -1031,15 +1190,24 @@
         return Math.pow(1 + monthly, 1 / 30) - 1;
       }
 
-      // Calcula valor actual en cuotas o en pago único con tarjeta a N días
-      function calcPaymentPresentValue(totalAmount, mode, cuotas, dias, gastosFijos, ratePct, period, inflationPct) {
+      function getMonthlyInflation(infPct, infPeriod) {
+        const val = Number(infPct);
+        if (!infPct || isNaN(val) || val <= 0) return null;
+        const r = val / 100;
+        if (infPeriod === 'anual') {
+          return Math.pow(1 + r, 1 / 12) - 1;
+        }
+        return r;
+      }
+
+      function calcPaymentPresentValue(totalAmount, mode, cuotas, dias, gastosFijos, ratePct, period, infPct, infPeriod) {
         const total = Math.max(0, Number(totalAmount) || 0);
         const gastos = Math.max(0, Number(gastosFijos) || 0);
         const nominalMonthly = getMonthlyRate(ratePct, period);
         const dailyRate = getDailyRate(ratePct, period);
 
-        const infMonthly = Math.max(0, Number(inflationPct) || 0) / 100;
-        const hasInflation = infMonthly > 0;
+        const infMonthly = getMonthlyInflation(infPct, infPeriod);
+        const hasInflation = infMonthly !== null;
         const realMonthly = hasInflation
           ? ((1 + nominalMonthly) / (1 + infMonthly)) - 1
           : nominalMonthly;
@@ -1050,11 +1218,17 @@
         let pvFuture = 0;
         let cuotaValue = 0;
         let gananciaInversion = 0;
+        let erosionPoderAdquisitivo = 0;
 
         if (mode === 'tarjeta') {
           pvFuture = total > 0 ? total / Math.pow(1 + dailyRate, d) : 0;
           const capitalBase = pvFuture > 0 ? pvFuture : total;
           gananciaInversion = capitalBase * (Math.pow(1 + dailyRate, d) - 1);
+          if (hasInflation && total > 0) {
+            const infDaily = Math.pow(1 + infMonthly, 1 / 30) - 1;
+            const realAtDue = total / Math.pow(1 + infDaily, d);
+            erosionPoderAdquisitivo = Math.max(0, total - realAtDue);
+          }
         } else {
           cuotaValue = total / n;
           if (total > 0) {
@@ -1064,11 +1238,22 @@
           }
           const capitalBase = pvFuture > 0 ? pvFuture : total;
           gananciaInversion = capitalBase * (Math.pow(1 + nominalMonthly, n) - 1);
+
+          if (hasInflation && total > 0) {
+            let realTotal = 0;
+            for (let i = 1; i <= n; i++) {
+              realTotal += cuotaValue / Math.pow(1 + infMonthly, i);
+            }
+            erosionPoderAdquisitivo = Math.max(0, total - realTotal);
+          }
         }
 
         const valorActual = pvFuture + gastos;
         const ahorroReal = Math.max(0, total - valorActual);
         const ahorroPct = total > 0 ? (ahorroReal / total) * 100 : 0;
+        const descuentoMinimoPct = total > 0
+          ? Math.max(0, ((total - valorActual) / total) * 100)
+          : 0;
 
         return {
           n,
@@ -1079,9 +1264,52 @@
           ahorroPct,
           gananciaInversion,
           nominalMonthly,
+          infMonthly,
           realMonthly,
-          hasInflation
+          hasInflation,
+          erosionPoderAdquisitivo,
+          descuentoMinimoPct
         };
+      }
+
+      function computeDaysFromCalendar() {
+        const purchaseVal = el('fechaCompra').value;
+        const closeDay = parseInt(el('diaCierre').value, 10);
+        const dueDay = parseInt(el('diaVenc').value, 10);
+
+        if (!purchaseVal || isNaN(closeDay) || isNaN(dueDay) || closeDay < 1 || closeDay > 31 || dueDay < 1 || dueDay > 31) {
+          el('calendarHint').textContent = 'Completá fecha, cierre y vencimiento';
+          return;
+        }
+
+        const parts = purchaseVal.split('-').map(Number);
+        const purchaseDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        if (isNaN(purchaseDate.getTime())) return;
+
+        let year = purchaseDate.getFullYear();
+        let month = purchaseDate.getMonth();
+        const maxDaysInMonth = (y, m) => new Date(y, m + 1, 0).getDate();
+
+        let closeDate = new Date(year, month, Math.min(closeDay, maxDaysInMonth(year, month)));
+        if (purchaseDate > closeDate) {
+          month += 1;
+          if (month > 11) { month = 0; year += 1; }
+          closeDate = new Date(year, month, Math.min(closeDay, maxDaysInMonth(year, month)));
+        }
+
+        let dueYear = closeDate.getFullYear();
+        let dueMonth = closeDate.getMonth();
+        if (dueDay <= closeDate.getDate()) {
+          dueMonth += 1;
+          if (dueMonth > 11) { dueMonth = 0; dueYear += 1; }
+        }
+        const dueDate = new Date(dueYear, dueMonth, Math.min(dueDay, maxDaysInMonth(dueYear, dueMonth)));
+
+        const diffDays = Math.max(0, Math.round((dueDate - purchaseDate) / (1000 * 60 * 60 * 24)));
+        el('dias').value = String(diffDays);
+        const dueStr = dueDate.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
+        el('calendarHint').textContent = `Vence el ${dueStr} (${diffDays} días desde la compra)`;
+        calculateSingle(true);
       }
 
       function applyPayMode(mode, shouldRecalc = true) {
@@ -1111,7 +1339,14 @@
         el('cuotas').value = safeGet(STORAGE_KEYS.cuotas, '3');
         el('dias').value = safeGet(STORAGE_KEYS.dias, '30');
         el('inflacion').value = safeGet(STORAGE_KEYS.inflacion, '');
+        el('infPeriodo').value = safeGet(STORAGE_KEYS.infPeriodo, 'anual');
         el('gastos').value = safeGet(STORAGE_KEYS.gastos, '');
+
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        el('fechaCompra').value = `${yyyy}-${mm}-${dd}`;
 
         const savedMode = safeGet(STORAGE_KEYS.payMode, 'cuotas');
         const params = new URLSearchParams(window.location.search);
@@ -1122,6 +1357,7 @@
         if (params.has('tasa')) el('tasa').value = params.get('tasa');
         if (params.has('periodo')) el('periodo').value = params.get('periodo');
         if (params.has('inflacion')) el('inflacion').value = params.get('inflacion');
+        if (params.has('infPeriodo')) el('infPeriodo').value = params.get('infPeriodo');
         if (params.has('gastos')) el('gastos').value = params.get('gastos');
 
         const modeFromUrl = params.get('modo') || savedMode;
@@ -1135,6 +1371,21 @@
         document.querySelectorAll('#diasPresets .preset-btn').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.d) === diasNum);
         });
+      }
+
+      function updateInflationEquivalenceHint() {
+        const val = parseFloat(el('inflacion').value);
+        const per = el('infPeriodo').value;
+        if (!el('inflacion').value || isNaN(val) || val <= 0) {
+          el('infEquivHint').textContent = infSourceStatus || 'Podés cargarla mensual o anual';
+          return;
+        }
+        const eqText = per === 'anual'
+          ? `~${((Math.pow(1 + val / 100, 1 / 12) - 1) * 100).toFixed(2)}% mensual`
+          : `~${((Math.pow(1 + val / 100, 12) - 1) * 100).toFixed(1)}% anual`;
+        el('infEquivHint').textContent = infSourceStatus
+          ? `${infSourceStatus} · ${eqText}`
+          : `Equivale a ${eqText}`;
       }
 
       function renderSchedule(cuotaValue, n, monthlyRate) {
@@ -1166,7 +1417,7 @@
       function saveHistoryItem(item) {
         if (!item || item.precio <= 0) return;
         const list = getHistory();
-        const sig = `${item.mode}|${item.precio}|${item.cuotas}|${item.dias}|${item.tasa}|${item.periodo}|${item.contado}|${item.gastos}|${item.inflacion}`;
+        const sig = `${item.mode}|${item.precio}|${item.cuotas}|${item.dias}|${item.tasa}|${item.periodo}|${item.contado}|${item.gastos}|${item.inflacion}|${item.infPeriodo}`;
         const filtered = list.filter((x) => x.sig !== sig);
         filtered.unshift({ ...item, sig, id: Date.now() });
         const trimmed = filtered.slice(0, 10);
@@ -1209,6 +1460,7 @@
             el('periodo').value = found.periodo || 'mensual';
             el('gastos').value = found.gastos || '';
             el('inflacion').value = found.inflacion || '';
+            el('infPeriodo').value = found.infPeriodo || 'anual';
             applyPayMode(found.mode || 'cuotas', false);
             switchTab('single');
             calculateSingle(false);
@@ -1366,6 +1618,7 @@
         const tasaRaw = el('tasa').value;
         const periodo = el('periodo').value;
         const inflacionRaw = el('inflacion').value;
+        const infPeriodo = el('infPeriodo').value;
 
         const evaluated = compareOptions.map((opt, idx) => {
           const monto = Math.max(0, parseFloat(opt.monto) || 0);
@@ -1379,11 +1632,11 @@
               valorActual = monto;
               detailText = 'Pago hoy de contado';
             } else if (opt.mode === 'tarjeta') {
-              const res = calcPaymentPresentValue(monto, 'tarjeta', 1, d, 0, tasaRaw, periodo, inflacionRaw);
+              const res = calcPaymentPresentValue(monto, 'tarjeta', 1, d, 0, tasaRaw, periodo, inflacionRaw, infPeriodo);
               valorActual = res.valorActual;
               detailText = `Tarjeta en ${d} días · hoy`;
             } else {
-              const res = calcPaymentPresentValue(monto, 'cuotas', n, 0, 0, tasaRaw, periodo, inflacionRaw);
+              const res = calcPaymentPresentValue(monto, 'cuotas', n, 0, 0, tasaRaw, periodo, inflacionRaw, infPeriodo);
               valorActual = res.valorActual;
               detailText = `${n}x ${fmtMoney.format(res.cuotaValue)} · hoy`;
             }
@@ -1452,15 +1705,18 @@
         const periodo = el('periodo').value;
         const gastosRaw = el('gastos').value;
         const inflacionRaw = el('inflacion').value;
+        const infPeriodo = el('infPeriodo').value;
 
         safeSet(STORAGE_KEYS.tasa, tasaRaw);
         safeSet(STORAGE_KEYS.periodo, periodo);
         safeSet(STORAGE_KEYS.cuotas, String(cuotas));
         safeSet(STORAGE_KEYS.dias, String(dias));
         safeSet(STORAGE_KEYS.inflacion, inflacionRaw);
+        safeSet(STORAGE_KEYS.infPeriodo, infPeriodo);
         safeSet(STORAGE_KEYS.gastos, gastosRaw);
 
         syncPresetButtons(cuotas, dias);
+        updateInflationEquivalenceHint();
 
         const res = calcPaymentPresentValue(
           precio,
@@ -1470,7 +1726,8 @@
           gastosRaw,
           tasaRaw,
           periodo,
-          inflacionRaw
+          inflacionRaw,
+          infPeriodo
         );
 
         el('resValorActual').textContent = fmtMoney.format(res.valorActual);
@@ -1480,17 +1737,36 @@
         el('resGananciaInversion').textContent = fmtMoney.format(res.gananciaInversion);
         el('resTem').textContent = `${(res.nominalMonthly * 100).toFixed(2)}%`;
 
+        if (precio > 0) {
+          el('rowDescuentoMinimo').style.display = 'flex';
+          el('resDescuentoMinimo').textContent = `${res.descuentoMinimoPct.toFixed(1)}% (${fmtMoney.format(res.ahorroReal)})`;
+        } else {
+          el('rowDescuentoMinimo').style.display = 'none';
+        }
+
+        const impactBox = el('infImpactBox');
         if (res.hasInflation) {
           el('rowTasaReal').style.display = 'flex';
           const realPct = res.realMonthly * 100;
           el('resTasaReal').textContent = `${realPct >= 0 ? '+' : ''}${realPct.toFixed(2)}% mensual`;
           el('resTasaReal').style.color = realPct >= 0 ? 'var(--good)' : 'var(--warn)';
-          el('realRateHint').textContent = realPct >= 0
-            ? `Tu inversión rinde por encima de la inflación (${realPct.toFixed(2)}% real/mes).`
-            : `Atención: la inflación supera tu tasa de inversión (${realPct.toFixed(2)}% real/mes).`;
+
+          impactBox.style.display = 'block';
+          const plazoTxt = currentPayMode === 'tarjeta' ? `en ${res.d} días` : `en ${res.n} cuotas`;
+          const perdidaTxt = precio > 0
+            ? ` El pago pierde ~${fmtMoney.format(res.erosionPoderAdquisitivo)} de poder adquisitivo ${plazoTxt}.`
+            : '';
+
+          if (res.infMonthly > res.nominalMonthly) {
+            impactBox.style.borderColor = 'var(--good)';
+            impactBox.innerHTML = `<strong>La inflación te favorece al financiar:</strong> supera tu tasa de inversión (${(res.infMonthly * 100).toFixed(2)}% vs ${(res.nominalMonthly * 100).toFixed(2)}% mensual).${perdidaTxt}`;
+          } else {
+            impactBox.style.borderColor = 'var(--warn)';
+            impactBox.innerHTML = `<strong>Tu inversión supera la inflación:</strong> ganás ${realPct.toFixed(2)}% real por mes por encima de los precios.${perdidaTxt}`;
+          }
         } else {
           el('rowTasaReal').style.display = 'none';
-          el('realRateHint').textContent = 'Compara tu tasa de inversión frente a la inflación';
+          impactBox.style.display = 'none';
         }
 
         const verdictEl = el('resVerdict');
@@ -1531,6 +1807,7 @@
               periodo,
               gastos: gastosRaw || '',
               inflacion: inflacionRaw || '',
+              infPeriodo,
               valorActual: res.valorActual
             });
           }, 900);
@@ -1570,6 +1847,16 @@
       el('payModeCuotas').addEventListener('click', () => applyPayMode('cuotas', true));
       el('payModeTarjeta').addEventListener('click', () => applyPayMode('tarjeta', true));
 
+      ['fechaCompra', 'diaCierre', 'diaVenc'].forEach((id) => {
+        el(id).addEventListener('input', computeDaysFromCalendar);
+        el(id).addEventListener('change', computeDaysFromCalendar);
+      });
+
+      el('refreshInfBtn').addEventListener('click', () => {
+        el('inflacion').value = '';
+        fetchLatestVeredictaInflation(true);
+      });
+
       el('pastePriceBtn').addEventListener('click', async () => {
         if (!navigator.clipboard || !navigator.clipboard.readText) {
           showToast('Tu navegador no permite pegar directo; usá Ctrl/Cmd + V.');
@@ -1607,12 +1894,16 @@
       });
 
       ['precio', 'cuotas', 'dias', 'contado', 'tasa', 'gastos', 'inflacion'].forEach((id) => {
-        el(id).addEventListener('input', () => calculateSingle(true));
+        el(id).addEventListener('input', () => {
+          if (id === 'inflacion') infSourceStatus = '';
+          calculateSingle(true);
+        });
       });
       el('periodo').addEventListener('change', () => {
         renderCompareStructure();
         calculateSingle(true);
       });
+      el('infPeriodo').addEventListener('change', () => calculateSingle(true));
 
       el('copyLinkBtn').addEventListener('click', async () => {
         const url = new URL(window.location.href);
@@ -1625,8 +1916,9 @@
           contado: el('contado').value.trim(),
           tasa: el('tasa').value.trim(),
           periodo: el('periodo').value,
-          gastos: el('gastos').value.trim(),
-          inflacion: el('inflacion').value.trim()
+          inflacion: el('inflacion').value.trim(),
+          infPeriodo: el('infPeriodo').value,
+          gastos: el('gastos').value.trim()
         };
         Object.entries(pairs).forEach(([k, v]) => {
           if (v !== '') url.searchParams.set(k, v);
@@ -1691,6 +1983,7 @@
       renderCompareStructure();
       renderHistory();
       calculateSingle(false);
+      fetchLatestVeredictaInflation(false);
     })();
   </script>
 </body>
