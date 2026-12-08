@@ -145,6 +145,34 @@
       display: block;
     }
 
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-surface);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-card);
+      color: var(--accent-soft);
+      border: 1px solid var(--border);
+    }
+
     .field {
       margin-bottom: 12px;
     }
@@ -233,37 +261,45 @@
       border-color: var(--accent-pill-border);
     }
 
-    .extra-toggle {
-      width: 100%;
+    details.collapsed-box {
+      margin-bottom: 10px;
       background: var(--bg-surface);
-      color: var(--text-soft);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
       border-radius: 9px;
-      padding: 8px 11px;
-      font-size: 12px;
-      font-weight: 600;
+      padding: 7px 10px;
+    }
+
+    details.collapsed-box > summary {
       cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      user-select: none;
+      list-style: none;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
     }
 
-    .extra-toggle:hover {
-      background: var(--bg-surface-hover);
-    }
-
-    .extra-box {
+    details.collapsed-box > summary::-webkit-details-marker {
       display: none;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 12px;
     }
 
-    .extra-box.open {
-      display: block;
+    details.collapsed-box > summary::after {
+      content: "+";
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-faint);
+    }
+
+    details.collapsed-box[open] > summary::after {
+      content: "−";
+    }
+
+    .collapsed-inner {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
     }
 
     .results {
@@ -658,7 +694,7 @@
     <div class="header">
       <div>
         <h1 class="title">Valor actual en cuotas</h1>
-        <p class="subtitle">Calculá cuánto vale hoy lo que pagás en cuotas</p>
+        <p class="subtitle">Calculá cuánto vale hoy lo que pagás en cuotas o tarjeta</p>
       </div>
     </div>
 
@@ -673,16 +709,21 @@
 
     <!-- PANTALLA 1: SOLO VALOR ACTUAL -->
     <section class="view-panel active" id="viewSingle">
+      <div class="mode-switch" role="group" aria-label="Tipo de compra">
+        <button class="mode-btn active" id="payModeCuotas" type="button">Cuotas</button>
+        <button class="mode-btn" id="payModeTarjeta" type="button">Tarjeta (1 pago)</button>
+      </div>
+
       <div class="field">
         <label for="precio">
-          <span>Total a pagar en cuotas ($)</span>
+          <span id="precioLabel">Total a pagar en cuotas ($)</span>
           <button class="action-pill" id="pastePriceBtn" type="button">Pegar precio</button>
         </label>
         <input type="number" id="precio" placeholder="Ej: 150000" min="0" step="any" />
       </div>
 
       <div class="row">
-        <div class="field" style="flex: 1;">
+        <div class="field" id="cuotasField" style="flex: 1;">
           <label for="cuotas">Cuotas</label>
           <input type="number" id="cuotas" value="3" min="1" max="120" step="1" />
           <div class="presets" id="cuotasPresets">
@@ -691,6 +732,17 @@
             <button class="preset-btn" type="button" data-c="9">9</button>
             <button class="preset-btn" type="button" data-c="12">12</button>
             <button class="preset-btn" type="button" data-c="18">18</button>
+          </div>
+        </div>
+
+        <div class="field" id="diasField" style="flex: 1; display: none;">
+          <label for="dias">Días hasta el pago</label>
+          <input type="number" id="dias" value="30" min="0" max="3650" step="1" />
+          <div class="presets" id="diasPresets">
+            <button class="preset-btn" type="button" data-d="15">15d</button>
+            <button class="preset-btn" type="button" data-d="30">30d</button>
+            <button class="preset-btn" type="button" data-d="45">45d</button>
+            <button class="preset-btn" type="button" data-d="60">60d</button>
           </div>
         </div>
 
@@ -717,25 +769,27 @@
         </div>
       </div>
 
-      <button class="extra-toggle" id="extraToggle" type="button" aria-expanded="false">
-        <span>Gastos extra e inflación (opcional)</span>
-        <span id="extraArrow">+</span>
-      </button>
+      <details class="collapsed-box" id="inflationBox">
+        <summary>Inflación estimada (opcional)</summary>
+        <div class="collapsed-inner">
+          <div class="field" style="margin-bottom: 0;">
+            <label for="inflacion">Inflación mensual (%)</label>
+            <input type="number" id="inflacion" placeholder="Ej: 2.5" min="0" step="0.1" />
+            <span class="label-hint" id="realRateHint">Compara tu tasa de inversión frente a la inflación</span>
+          </div>
+        </div>
+      </details>
 
-      <div class="extra-box" id="extraBox">
-        <div class="row">
-          <div class="field" style="flex: 1; margin-bottom: 0;">
+      <details class="collapsed-box" id="expensesBox">
+        <summary>Gastos fijos (opcional)</summary>
+        <div class="collapsed-inner">
+          <div class="field" style="margin-bottom: 0;">
             <label for="gastos">Gastos fijos ($)</label>
             <input type="number" id="gastos" placeholder="Ej: 2500" min="0" step="any" />
             <span class="label-hint">Se suman al total de hoy</span>
           </div>
-          <div class="field" style="flex: 1; margin-bottom: 0;">
-            <label for="inflacion">Inflación mensual (%)</label>
-            <input type="number" id="inflacion" placeholder="Ej: 2.5" min="0" step="0.1" />
-            <span class="label-hint">Ajusta el rendimiento real</span>
-          </div>
         </div>
-      </div>
+      </details>
 
       <div class="results">
         <div class="res-main">
@@ -743,13 +797,18 @@
           <span class="res-value" id="resValorActual">$ 0,00</span>
         </div>
 
-        <div class="res-sub">
+        <div class="res-sub" id="rowCuota">
           <span>Cada cuota es de:</span>
           <strong id="resCuota">3x $ 0,00</strong>
         </div>
 
+        <div class="res-sub" id="rowDias" style="display: none;">
+          <span>Plazo del pago:</span>
+          <strong id="resDias">En 30 días</strong>
+        </div>
+
         <div class="res-sub">
-          <span>Ahorro real por pagar en cuotas:</span>
+          <span>Ahorro real por pagar después:</span>
           <span class="badge" id="resAhorroReal">$ 0,00 (0,0%)</span>
         </div>
 
@@ -763,10 +822,15 @@
           <strong id="resTem">0,00%</strong>
         </div>
 
+        <div class="res-sub" id="rowTasaReal" style="display: none;">
+          <span>Tasa real vs. inflación:</span>
+          <strong id="resTasaReal">0,00%</strong>
+        </div>
+
         <div class="verdict" id="resVerdict" style="display: none;"></div>
       </div>
 
-      <details class="schedule">
+      <details class="schedule" id="scheduleDetails">
         <summary>Ver detalle cuota por cuota</summary>
         <div class="table-wrap">
           <table>
@@ -791,7 +855,7 @@
     <!-- PANTALLA 2: COMPARACIÓN A VS B (HASTA 3 OPCIONES) -->
     <section class="view-panel" id="viewCompare">
       <div class="cmp-top-bar">
-        <span class="cmp-rate-note" id="cmpRateSummary">Usando tasa: 3,5% Mensual</span>
+        <span class="cmp-rate-note" id="cmpRateSummary">Tasa: 3,5% Mensual</span>
         <button class="btn-small" id="addOptionBtn" type="button">+ Agregar opción</button>
       </div>
 
@@ -840,14 +904,16 @@
       'use strict';
 
       const STORAGE_KEYS = {
-        tasa: 'ccr_v3_tasa',
-        periodo: 'ccr_v3_periodo',
-        cuotas: 'ccr_v3_cuotas',
-        inflacion: 'ccr_v3_inflacion',
-        gastos: 'ccr_v3_gastos',
-        theme: 'ccr_v3_theme',
-        history: 'ccr_v3_history',
-        compare: 'ccr_v3_compare'
+        payMode: 'ccr_v4_paymode',
+        tasa: 'ccr_v4_tasa',
+        periodo: 'ccr_v4_periodo',
+        cuotas: 'ccr_v4_cuotas',
+        dias: 'ccr_v4_dias',
+        inflacion: 'ccr_v4_inflacion',
+        gastos: 'ccr_v4_gastos',
+        theme: 'ccr_v4_theme',
+        history: 'ccr_v4_history',
+        compare: 'ccr_v4_compare'
       };
 
       const el = (id) => document.getElementById(id);
@@ -858,6 +924,8 @@
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
+
+      let currentPayMode = 'cuotas';
 
       function safeGet(key, fallback) {
         try {
@@ -874,7 +942,6 @@
         } catch (_) {}
       }
 
-      // Configura manifest PWA dinámico para poder agregar a pantalla de inicio
       function setupPWA() {
         const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#2563eb"/><text x="64" y="82" text-anchor="middle" font-size="64" fill="#ffffff" font-family="sans-serif">🧮</text></svg>`;
         const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
@@ -957,65 +1024,116 @@
         return r;
       }
 
-      function getEffectiveDiscountRate(ratePct, period, inflationPct) {
-        const nominalMonthly = getMonthlyRate(ratePct, period);
-        const infMonthly = Math.max(0, Number(inflationPct) || 0) / 100;
-        if (infMonthly <= 0) return nominalMonthly;
-        return Math.max(0, (1 + nominalMonthly) / (1 + infMonthly) - 1);
+      function getDailyRate(ratePct, period) {
+        const r = Math.max(0, Number(ratePct) || 0) / 100;
+        if (period === 'diaria') return r;
+        const monthly = getMonthlyRate(ratePct, period);
+        return Math.pow(1 + monthly, 1 / 30) - 1;
       }
 
-      function calcInstallmentPresentValue(totalFinanced, cuotas, gastosFijos, monthlyRate) {
-        const n = Math.max(1, parseInt(cuotas, 10) || 1);
-        const total = Math.max(0, Number(totalFinanced) || 0);
+      // Calcula valor actual en cuotas o en pago único con tarjeta a N días
+      function calcPaymentPresentValue(totalAmount, mode, cuotas, dias, gastosFijos, ratePct, period, inflationPct) {
+        const total = Math.max(0, Number(totalAmount) || 0);
         const gastos = Math.max(0, Number(gastosFijos) || 0);
-        const cuotaValue = total / n;
+        const nominalMonthly = getMonthlyRate(ratePct, period);
+        const dailyRate = getDailyRate(ratePct, period);
 
-        let pvCuotas = 0;
-        if (total > 0) {
-          pvCuotas = monthlyRate === 0
-            ? total
-            : cuotaValue * ((1 - Math.pow(1 + monthlyRate, -n)) / monthlyRate);
+        const infMonthly = Math.max(0, Number(inflationPct) || 0) / 100;
+        const hasInflation = infMonthly > 0;
+        const realMonthly = hasInflation
+          ? ((1 + nominalMonthly) / (1 + infMonthly)) - 1
+          : nominalMonthly;
+
+        const n = Math.max(1, parseInt(cuotas, 10) || 1);
+        const d = Math.max(0, parseInt(dias, 10) || 0);
+
+        let pvFuture = 0;
+        let cuotaValue = 0;
+        let gananciaInversion = 0;
+
+        if (mode === 'tarjeta') {
+          pvFuture = total > 0 ? total / Math.pow(1 + dailyRate, d) : 0;
+          const capitalBase = pvFuture > 0 ? pvFuture : total;
+          gananciaInversion = capitalBase * (Math.pow(1 + dailyRate, d) - 1);
+        } else {
+          cuotaValue = total / n;
+          if (total > 0) {
+            pvFuture = nominalMonthly === 0
+              ? total
+              : cuotaValue * ((1 - Math.pow(1 + nominalMonthly, -n)) / nominalMonthly);
+          }
+          const capitalBase = pvFuture > 0 ? pvFuture : total;
+          gananciaInversion = capitalBase * (Math.pow(1 + nominalMonthly, n) - 1);
         }
 
-        const valorActual = pvCuotas + gastos;
+        const valorActual = pvFuture + gastos;
         const ahorroReal = Math.max(0, total - valorActual);
         const ahorroPct = total > 0 ? (ahorroReal / total) * 100 : 0;
 
-        // Ganancia estimada si se deja el capital invertido durante el plazo de las cuotas
-        const capitalBase = valorActual > 0 ? valorActual : total;
-        const factorPlazo = Math.pow(1 + monthlyRate, n) - 1;
-        const gananciaInversion = capitalBase * factorPlazo;
-
         return {
           n,
+          d,
           cuotaValue,
           valorActual,
           ahorroReal,
           ahorroPct,
-          gananciaInversion
+          gananciaInversion,
+          nominalMonthly,
+          realMonthly,
+          hasInflation
         };
+      }
+
+      function applyPayMode(mode, shouldRecalc = true) {
+        currentPayMode = mode === 'tarjeta' ? 'tarjeta' : 'cuotas';
+        safeSet(STORAGE_KEYS.payMode, currentPayMode);
+
+        const isCard = currentPayMode === 'tarjeta';
+        el('payModeCuotas').classList.toggle('active', !isCard);
+        el('payModeTarjeta').classList.toggle('active', isCard);
+
+        el('cuotasField').style.display = isCard ? 'none' : 'block';
+        el('diasField').style.display = isCard ? 'block' : 'none';
+        el('precioLabel').textContent = isCard ? 'Monto a pagar con tarjeta ($)' : 'Total a pagar en cuotas ($)';
+
+        el('rowCuota').style.display = isCard ? 'none' : 'flex';
+        el('rowDias').style.display = isCard ? 'flex' : 'none';
+        el('scheduleDetails').style.display = isCard ? 'none' : 'block';
+
+        if (shouldRecalc) {
+          calculateSingle(true);
+        }
       }
 
       function loadInitialParams() {
         el('tasa').value = safeGet(STORAGE_KEYS.tasa, '3.5');
         el('periodo').value = safeGet(STORAGE_KEYS.periodo, 'mensual');
         el('cuotas').value = safeGet(STORAGE_KEYS.cuotas, '3');
+        el('dias').value = safeGet(STORAGE_KEYS.dias, '30');
         el('inflacion').value = safeGet(STORAGE_KEYS.inflacion, '');
         el('gastos').value = safeGet(STORAGE_KEYS.gastos, '');
 
+        const savedMode = safeGet(STORAGE_KEYS.payMode, 'cuotas');
         const params = new URLSearchParams(window.location.search);
         if (params.has('precio')) el('precio').value = params.get('precio');
         if (params.has('cuotas')) el('cuotas').value = params.get('cuotas');
+        if (params.has('dias')) el('dias').value = params.get('dias');
         if (params.has('contado')) el('contado').value = params.get('contado');
         if (params.has('tasa')) el('tasa').value = params.get('tasa');
         if (params.has('periodo')) el('periodo').value = params.get('periodo');
         if (params.has('inflacion')) el('inflacion').value = params.get('inflacion');
         if (params.has('gastos')) el('gastos').value = params.get('gastos');
+
+        const modeFromUrl = params.get('modo') || savedMode;
+        applyPayMode(modeFromUrl, false);
       }
 
-      function syncPresetButtons(cuotasNum) {
+      function syncPresetButtons(cuotasNum, diasNum) {
         document.querySelectorAll('#cuotasPresets .preset-btn').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.c) === cuotasNum);
+        });
+        document.querySelectorAll('#diasPresets .preset-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.d) === diasNum);
         });
       }
 
@@ -1048,7 +1166,7 @@
       function saveHistoryItem(item) {
         if (!item || item.precio <= 0) return;
         const list = getHistory();
-        const sig = `${item.precio}|${item.cuotas}|${item.tasa}|${item.periodo}|${item.contado}|${item.gastos}|${item.inflacion}`;
+        const sig = `${item.mode}|${item.precio}|${item.cuotas}|${item.dias}|${item.tasa}|${item.periodo}|${item.contado}|${item.gastos}|${item.inflacion}`;
         const filtered = list.filter((x) => x.sig !== sig);
         filtered.unshift({ ...item, sig, id: Date.now() });
         const trimmed = filtered.slice(0, 10);
@@ -1064,15 +1182,20 @@
           container.innerHTML = '<p class="empty-msg">Todavía no hay consultas guardadas.</p>';
           return;
         }
-        container.innerHTML = list.map((item) => `
-          <button class="history-item" type="button" data-id="${item.id}">
-            <div>
-              <div class="history-main">${fmtMoney.format(item.precio)} en ${item.cuotas} cuotas</div>
-              <div class="history-sub">Tasa ${item.tasa}% (${item.periodo})</div>
-            </div>
-            <div class="history-val">${fmtMoney.format(item.valorActual)}</div>
-          </button>
-        `).join('');
+        container.innerHTML = list.map((item) => {
+          const desc = item.mode === 'tarjeta'
+            ? `${fmtMoney.format(item.precio)} en ${item.dias} días`
+            : `${fmtMoney.format(item.precio)} en ${item.cuotas} cuotas`;
+          return `
+            <button class="history-item" type="button" data-id="${item.id}">
+              <div>
+                <div class="history-main">${desc}</div>
+                <div class="history-sub">Tasa ${item.tasa}% (${item.periodo})</div>
+              </div>
+              <div class="history-val">${fmtMoney.format(item.valorActual)}</div>
+            </button>
+          `;
+        }).join('');
 
         container.querySelectorAll('.history-item').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -1080,11 +1203,13 @@
             if (!found) return;
             el('precio').value = found.precio || '';
             el('cuotas').value = found.cuotas || '3';
+            el('dias').value = found.dias ?? '30';
             el('contado').value = found.contado || '';
             el('tasa').value = found.tasa || '3.5';
             el('periodo').value = found.periodo || 'mensual';
             el('gastos').value = found.gastos || '';
             el('inflacion').value = found.inflacion || '';
+            applyPayMode(found.mode || 'cuotas', false);
             switchTab('single');
             calculateSingle(false);
           });
@@ -1093,8 +1218,8 @@
 
       // --- COMPARACIÓN A VS B (HASTA 3 OPCIONES) ---
       const defaultCompareOptions = [
-        { id: 1, mode: 'cuotas', monto: '150000', cuotas: '3' },
-        { id: 2, mode: 'cuotas', monto: '165000', cuotas: '6' }
+        { id: 1, mode: 'cuotas', monto: '150000', cuotas: '3', dias: '30' },
+        { id: 2, mode: 'cuotas', monto: '165000', cuotas: '6', dias: '30' }
       ];
 
       function getCompareOptions() {
@@ -1103,9 +1228,10 @@
           if (Array.isArray(parsed) && parsed.length >= 2 && parsed.length <= 3) {
             return parsed.map((opt, idx) => ({
               id: idx + 1,
-              mode: opt.mode === 'contado' ? 'contado' : 'cuotas',
+              mode: ['contado', 'cuotas', 'tarjeta'].includes(opt.mode) ? opt.mode : 'cuotas',
               monto: opt.monto ?? '',
-              cuotas: opt.cuotas ?? '6'
+              cuotas: opt.cuotas ?? '6',
+              dias: opt.dias ?? '30'
             }));
           }
         } catch (_) {}
@@ -1127,6 +1253,12 @@
         container.innerHTML = compareOptions.map((opt, index) => {
           const optionLabel = `Opción ${index + 1}`;
           const isCuotas = opt.mode === 'cuotas';
+          const isTarjeta = opt.mode === 'tarjeta';
+
+          let amountLabel = 'Precio contado ($)';
+          if (isCuotas) amountLabel = 'Total en cuotas ($)';
+          if (isTarjeta) amountLabel = 'Monto tarjeta ($)';
+
           return `
             <div class="option-card" id="cmpCard_${opt.id}" data-id="${opt.id}">
               <div class="option-head">
@@ -1134,7 +1266,8 @@
                 <div class="option-actions">
                   <select class="mode-select cmp-mode" data-id="${opt.id}" aria-label="Tipo de pago de ${optionLabel}">
                     <option value="cuotas" ${isCuotas ? 'selected' : ''}>Cuotas</option>
-                    <option value="contado" ${!isCuotas ? 'selected' : ''}>Contado</option>
+                    <option value="tarjeta" ${isTarjeta ? 'selected' : ''}>Tarjeta (días)</option>
+                    <option value="contado" ${opt.mode === 'contado' ? 'selected' : ''}>Contado</option>
                   </select>
                   ${compareOptions.length > 2
                     ? `<button class="btn-remove cmp-remove" type="button" data-id="${opt.id}" title="Quitar opción">×</button>`
@@ -1143,13 +1276,19 @@
               </div>
               <div class="row">
                 <div class="field" style="flex: 1.4; margin-bottom: 0;">
-                  <label>${isCuotas ? 'Total en cuotas ($)' : 'Precio contado ($)'}</label>
+                  <label>${amountLabel}</label>
                   <input type="number" class="cmp-monto" data-id="${opt.id}" value="${opt.monto}" placeholder="Ej: 150000" min="0" step="any" />
                 </div>
                 ${isCuotas ? `
                   <div class="field" style="flex: 0.9; margin-bottom: 0;">
                     <label>Cuotas</label>
                     <input type="number" class="cmp-cuotas" data-id="${opt.id}" value="${opt.cuotas}" min="1" max="120" step="1" />
+                  </div>
+                ` : ''}
+                ${isTarjeta ? `
+                  <div class="field" style="flex: 0.9; margin-bottom: 0;">
+                    <label>Días</label>
+                    <input type="number" class="cmp-dias" data-id="${opt.id}" value="${opt.dias}" min="0" max="3650" step="1" />
                   </div>
                 ` : ''}
               </div>
@@ -1198,6 +1337,18 @@
           });
         });
 
+        container.querySelectorAll('.cmp-dias').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const id = Number(e.target.dataset.id);
+            const target = compareOptions.find((o) => o.id === id);
+            if (target) {
+              target.dias = e.target.value;
+              saveCompareOptions();
+              calculateCompare();
+            }
+          });
+        });
+
         container.querySelectorAll('.cmp-remove').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             const id = Number(e.target.dataset.id);
@@ -1212,15 +1363,14 @@
       }
 
       function calculateCompare() {
-        const monthlyRate = getEffectiveDiscountRate(
-          el('tasa').value,
-          el('periodo').value,
-          el('inflacion').value
-        );
+        const tasaRaw = el('tasa').value;
+        const periodo = el('periodo').value;
+        const inflacionRaw = el('inflacion').value;
 
         const evaluated = compareOptions.map((opt, idx) => {
           const monto = Math.max(0, parseFloat(opt.monto) || 0);
           const n = Math.max(1, parseInt(opt.cuotas, 10) || 1);
+          const d = Math.max(0, parseInt(opt.dias, 10) || 0);
           let valorActual = 0;
           let detailText = 'Sin monto';
 
@@ -1228,8 +1378,12 @@
             if (opt.mode === 'contado') {
               valorActual = monto;
               detailText = 'Pago hoy de contado';
+            } else if (opt.mode === 'tarjeta') {
+              const res = calcPaymentPresentValue(monto, 'tarjeta', 1, d, 0, tasaRaw, periodo, inflacionRaw);
+              valorActual = res.valorActual;
+              detailText = `Tarjeta en ${d} días · hoy`;
             } else {
-              const res = calcInstallmentPresentValue(monto, n, 0, monthlyRate);
+              const res = calcPaymentPresentValue(monto, 'cuotas', n, 0, 0, tasaRaw, periodo, inflacionRaw);
               valorActual = res.valorActual;
               detailText = `${n}x ${fmtMoney.format(res.cuotaValue)} · hoy`;
             }
@@ -1292,44 +1446,64 @@
       function calculateSingle(shouldSaveHistory = true) {
         const precio = Math.max(0, parseFloat(el('precio').value) || 0);
         const cuotas = Math.max(1, parseInt(el('cuotas').value, 10) || 1);
+        const dias = Math.max(0, parseInt(el('dias').value, 10) || 0);
         const contado = Math.max(0, parseFloat(el('contado').value) || 0);
         const tasaRaw = el('tasa').value;
         const periodo = el('periodo').value;
         const gastosRaw = el('gastos').value;
         const inflacionRaw = el('inflacion').value;
 
-        const gastos = Math.max(0, parseFloat(gastosRaw) || 0);
-        const inflacion = Math.max(0, parseFloat(inflacionRaw) || 0);
-
         safeSet(STORAGE_KEYS.tasa, tasaRaw);
         safeSet(STORAGE_KEYS.periodo, periodo);
         safeSet(STORAGE_KEYS.cuotas, String(cuotas));
+        safeSet(STORAGE_KEYS.dias, String(dias));
         safeSet(STORAGE_KEYS.inflacion, inflacionRaw);
         safeSet(STORAGE_KEYS.gastos, gastosRaw);
 
-        syncPresetButtons(cuotas);
+        syncPresetButtons(cuotas, dias);
 
-        const nominalMonthly = getMonthlyRate(tasaRaw, periodo);
-        const effectiveMonthly = getEffectiveDiscountRate(tasaRaw, periodo, inflacion);
-
-        const res = calcInstallmentPresentValue(precio, cuotas, gastos, effectiveMonthly);
+        const res = calcPaymentPresentValue(
+          precio,
+          currentPayMode,
+          cuotas,
+          dias,
+          gastosRaw,
+          tasaRaw,
+          periodo,
+          inflacionRaw
+        );
 
         el('resValorActual').textContent = fmtMoney.format(res.valorActual);
         el('resCuota').textContent = `${res.n}x ${fmtMoney.format(res.cuotaValue)}`;
+        el('resDias').textContent = `En ${res.d} ${res.d === 1 ? 'día' : 'días'}`;
         el('resAhorroReal').textContent = `${fmtMoney.format(res.ahorroReal)} (${res.ahorroPct.toFixed(1)}%)`;
         el('resGananciaInversion').textContent = fmtMoney.format(res.gananciaInversion);
-        el('resTem').textContent = `${(nominalMonthly * 100).toFixed(2)}%`;
+        el('resTem').textContent = `${(res.nominalMonthly * 100).toFixed(2)}%`;
+
+        if (res.hasInflation) {
+          el('rowTasaReal').style.display = 'flex';
+          const realPct = res.realMonthly * 100;
+          el('resTasaReal').textContent = `${realPct >= 0 ? '+' : ''}${realPct.toFixed(2)}% mensual`;
+          el('resTasaReal').style.color = realPct >= 0 ? 'var(--good)' : 'var(--warn)';
+          el('realRateHint').textContent = realPct >= 0
+            ? `Tu inversión rinde por encima de la inflación (${realPct.toFixed(2)}% real/mes).`
+            : `Atención: la inflación supera tu tasa de inversión (${realPct.toFixed(2)}% real/mes).`;
+        } else {
+          el('rowTasaReal').style.display = 'none';
+          el('realRateHint').textContent = 'Compara tu tasa de inversión frente a la inflación';
+        }
 
         const verdictEl = el('resVerdict');
+        const labelDiferido = currentPayMode === 'tarjeta' ? 'TARJETA' : 'CUOTAS';
         if (precio > 0 && contado > 0) {
           verdictEl.style.display = 'block';
           const diff = contado - res.valorActual;
           if (Math.abs(diff) < 1) {
             verdictEl.style.color = 'var(--warn)';
-            verdictEl.textContent = 'Están casi iguales entre contado y cuotas';
+            verdictEl.textContent = `Están casi iguales entre contado y ${labelDiferido.toLowerCase()}`;
           } else if (res.valorActual < contado) {
             verdictEl.style.color = 'var(--good)';
-            verdictEl.textContent = `Te conviene en CUOTAS (ahorrás ${fmtMoney.format(diff)} hoy)`;
+            verdictEl.textContent = `Te conviene con ${labelDiferido} (ahorrás ${fmtMoney.format(diff)} hoy)`;
           } else {
             verdictEl.style.color = 'var(--bad)';
             verdictEl.textContent = `Te conviene de CONTADO (ahorrás ${fmtMoney.format(Math.abs(diff))} hoy)`;
@@ -1338,15 +1512,20 @@
           verdictEl.style.display = 'none';
         }
 
-        renderSchedule(res.cuotaValue, res.n, effectiveMonthly);
+        if (currentPayMode === 'cuotas') {
+          renderSchedule(res.cuotaValue, res.n, res.nominalMonthly);
+        }
+
         calculateCompare();
 
         if (shouldSaveHistory && precio > 0) {
           clearTimeout(historyTimer);
           historyTimer = setTimeout(() => {
             saveHistoryItem({
+              mode: currentPayMode,
               precio,
               cuotas: res.n,
+              dias: res.d,
               contado,
               tasa: tasaRaw || '0',
               periodo,
@@ -1388,6 +1567,9 @@
       el('tabSingle').addEventListener('click', () => switchTab('single'));
       el('tabCompare').addEventListener('click', () => switchTab('compare'));
 
+      el('payModeCuotas').addEventListener('click', () => applyPayMode('cuotas', true));
+      el('payModeTarjeta').addEventListener('click', () => applyPayMode('tarjeta', true));
+
       el('pastePriceBtn').addEventListener('click', async () => {
         if (!navigator.clipboard || !navigator.clipboard.readText) {
           showToast('Tu navegador no permite pegar directo; usá Ctrl/Cmd + V.');
@@ -1417,13 +1599,14 @@
         });
       });
 
-      el('extraToggle').addEventListener('click', () => {
-        const isOpen = el('extraBox').classList.toggle('open');
-        el('extraToggle').setAttribute('aria-expanded', String(isOpen));
-        el('extraArrow').textContent = isOpen ? '−' : '+';
+      document.querySelectorAll('#diasPresets .preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el('dias').value = btn.dataset.d;
+          calculateSingle(true);
+        });
       });
 
-      ['precio', 'cuotas', 'contado', 'tasa', 'gastos', 'inflacion'].forEach((id) => {
+      ['precio', 'cuotas', 'dias', 'contado', 'tasa', 'gastos', 'inflacion'].forEach((id) => {
         el(id).addEventListener('input', () => calculateSingle(true));
       });
       el('periodo').addEventListener('change', () => {
@@ -1435,8 +1618,10 @@
         const url = new URL(window.location.href);
         url.search = '';
         const pairs = {
+          modo: currentPayMode,
           precio: el('precio').value.trim(),
           cuotas: el('cuotas').value.trim(),
+          dias: el('dias').value.trim(),
           contado: el('contado').value.trim(),
           tasa: el('tasa').value.trim(),
           periodo: el('periodo').value,
@@ -1458,7 +1643,7 @@
       el('addOptionBtn').addEventListener('click', () => {
         if (compareOptions.length >= 3) return;
         const nextId = Math.max(0, ...compareOptions.map((o) => o.id)) + 1;
-        compareOptions.push({ id: nextId, mode: 'cuotas', monto: '', cuotas: '12' });
+        compareOptions.push({ id: nextId, mode: 'cuotas', monto: '', cuotas: '12', dias: '30' });
         saveCompareOptions();
         renderCompareStructure();
         calculateCompare();
